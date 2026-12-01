@@ -14,7 +14,7 @@ After rendering, it checks the slide and prints warnings:
   - card panels packed too tightly (no room left for the standard card padding)
   - sparse cards (content fills less than half of the card height)
   - panel headings (.panel > .pill) smaller than 20px
-  - boxes nested three deep, and more than two pills
+  - boxes nested three deep, text-only boxes inside panels (double frames), and more than two pills
   - any text larger than 72px, even outside .num
   - four or more numbers with the same unit but no chart (<svg>) or pictogram (.person)
   - no picture at all (no illustration and no icon badge) in the content
@@ -110,6 +110,7 @@ CHECK_JS = """
   // 2d) 内側の余白が狭すぎるカード・パネル
   document.querySelectorAll('.card, .panel').forEach(el => {
     const cs = getComputedStyle(el);
+    if (cs.backgroundColor === 'rgba(0, 0, 0, 0)' && parseFloat(cs.borderTopWidth) === 0) return;  // 面のないパネル（点線で区切る場合）は除く
     const v = Math.min(parseFloat(cs.paddingTop), parseFloat(cs.paddingBottom));
     const h = Math.min(parseFloat(cs.paddingLeft), parseFloat(cs.paddingRight));
     if (el.getBoundingClientRect().height > 60 && (v < 14 || h < 18))
@@ -154,6 +155,19 @@ CHECK_JS = """
     if (depth >= 2) nested.add(el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 12));
   });
   if (nested.size) out.push(`箱が3段に入れ子になっている：「${[...nested].slice(0, 3).join('」「')}」 → 内側の箱を外し、太字・記号・余白で見せる`);
+  // 二重枠：面・カードの中に、文章だけを入れた枠がある
+  const dbl = new Set();
+  document.querySelectorAll('.content *').forEach(el => {
+    if (!isBox(el) || el.matches('.pill, .chip') || el.querySelector('img, svg, .badge, .num, .person, .icon')) return;
+    if (el.textContent.replace(/\\s/g, '').length < 10 || el.getBoundingClientRect().height < 50) return;
+    for (let a = el.parentElement; a && !a.classList.contains('content'); a = a.parentElement)
+      if (isBox(a) && parseFloat(getComputedStyle(a).borderTopLeftRadius) >= 12) {
+        const r = el.getBoundingClientRect(), ra = a.getBoundingClientRect();
+        if (r.width >= ra.width - 2 && Math.abs(r.top - ra.top) < 2) break;  // 列・パネルの見出し帯は除く
+        dbl.add(el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 12)); break;
+      }
+  });
+  if (dbl.size) out.push(`二重枠：パネルの中で文章だけを枠で囲んでいる「${[...dbl].slice(0, 3).join('」「')}」 → 枠を外し、太字の見出しと余白で区切る`);
   const pills = [...document.querySelectorAll('.content .pill')].filter(p => !p.closest('.span')).length;  // 期間バーのラベルは図の一部なので数えない
   if (pills > 2) out.push(`ピル（ラベルの箱）が多い（${pills}個）→ 見出しは .ph（太字の文字）にし、ピルは2つまでにする`);
   // 2c) 大きすぎる数字
