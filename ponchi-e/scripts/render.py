@@ -159,7 +159,7 @@ CHECK_JS = """
   // 二重枠：面・カードの中に、文章だけを入れた枠がある
   const dbl = new Set();
   document.querySelectorAll('.content *').forEach(el => {
-    if (!isBox(el) || el.matches('.pill, .chip') || el.querySelector('img, svg, .badge, .num, .person, .icon')) return;
+    if (!isBox(el) || el.matches('.pill, .chip, .outcome') || el.querySelector('img, svg, .badge, .num, .person, .icon')) return;
     if (el.textContent.replace(/\\s/g, '').length < 10 || el.getBoundingClientRect().height < 50) return;
     for (let a = el.parentElement; a && !a.classList.contains('content'); a = a.parentElement)
       if (isBox(a) && parseFloat(getComputedStyle(a).borderTopLeftRadius) >= 12) {

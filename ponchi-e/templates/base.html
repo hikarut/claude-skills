@@ -85,6 +85,9 @@
   /* 示唆：箱で囲まず、見出し語をメインカラーの太字にして文を続ける */
   .shisa { font-size: 18px; font-weight: 700; line-height: 1.55; }   /* 縦線・枠で飾らない */
   .shisa::before { content: "示唆"; display: block; font-size: 17px; font-weight: 800; color: var(--main); margin-bottom: 2px; }
+  /* 流れの先（今後・結果）：見出しの語だけにせず、下向きの矢印と文で示す。<div class="down-tri"></div><div class="outcome">…していく</div> */
+  .down-tri { align-self: center; width: 0; height: 0; border-left: 60px solid transparent; border-right: 60px solid transparent; border-top: 18px solid var(--gray); margin: 4px 0 2px; }
+  .outcome { background: #fff; border-radius: var(--r-sm); padding: 12px 16px; font-size: 17px; font-weight: 700; line-height: 1.5; }
   /* 結論の一文：パネルの中で一番言いたいことを、本文より大きな太字で置く */
   .lead { font-size: 22px; font-weight: 800; line-height: 1.45; }
   .card { background: #fff; border-radius: var(--r-sm); padding: var(--pad-card); }
