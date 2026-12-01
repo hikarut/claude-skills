@@ -14,6 +14,7 @@ After rendering, it checks the slide and prints warnings:
   - card panels packed too tightly (no room left for the standard card padding)
   - sparse cards (content fills less than half of the card height)
   - panel headings (.panel > .pill) smaller than 20px
+  - boxes nested three deep, and more than two pills
   - any text larger than 72px, even outside .num
   - four or more numbers with the same unit but no chart (<svg>) or pictogram (.person)
   - no picture at all (no illustration and no icon badge) in the content
@@ -136,6 +137,25 @@ CHECK_JS = """
     const fs = parseFloat(getComputedStyle(pl).fontSize);
     if (fs < 20) out.push(`パネルの見出しが小さい（${fs}px < 20px）：「${pl.textContent.trim().slice(0, 16)}」`);
   });
+  // 2j) 意味のない四角の囲み：箱の中の箱の中の箱（3段の入れ子）と、ピルの多用
+  const isBox = el => {
+    if (el.matches('.badge, .hub, .node, .ring, .person, .icon, .link, .link *, svg, svg *, img')) return false;
+    const cs = getComputedStyle(el), q = el.getBoundingClientRect();
+    if (q.height < 30 || q.width < 40) return false;
+    if (parseFloat(cs.borderTopLeftRadius) >= Math.min(q.width, q.height) / 2 - 1) return false;
+    const bg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+    return bg || parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && cs.borderTopStyle !== 'dashed';
+  };
+  const nested = new Set();
+  document.querySelectorAll('.content *').forEach(el => {
+    if (!isBox(el)) return;
+    let depth = 0;
+    for (let a = el.parentElement; a && !a.classList.contains('content'); a = a.parentElement) if (isBox(a)) depth++;
+    if (depth >= 2) nested.add(el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 12));
+  });
+  if (nested.size) out.push(`箱が3段に入れ子になっている：「${[...nested].slice(0, 3).join('」「')}」 → 内側の箱を外し、太字・記号・余白で見せる`);
+  const pills = [...document.querySelectorAll('.content .pill')].filter(p => !p.closest('.span')).length;  // 期間バーのラベルは図の一部なので数えない
+  if (pills > 2) out.push(`ピル（ラベルの箱）が多い（${pills}個）→ 見出しは .ph（太字の文字）にし、ピルは2つまでにする`);
   // 2c) 大きすぎる数字
   document.querySelectorAll('.num').forEach(n => {
     const fs = parseFloat(getComputedStyle(n).fontSize);
