@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="theme.css">
+<style>
+  /* テーマカラー（--main）は theme.css で指定する。以下の濃淡はテーマカラーから自動で作る */
+  :root {
+    --main-dark: color-mix(in srgb, var(--main) 76%, #000);    /* 強調テキスト */
+    --main-deep: color-mix(in srgb, var(--main) 42%, #0c0a20); /* 濃い背景モードの地 */
+    --tint: color-mix(in srgb, var(--main) 10%, #fff);         /* 淡い面 */
+    --tint-2: color-mix(in srgb, var(--main) 5%, #fff);        /* さらに淡い面 */
+    --tint-3: color-mix(in srgb, var(--main) 17%, #fff);       /* 淡い面より一段濃い面 */
+    --tint-4: color-mix(in srgb, var(--main) 30%, #fff);       /* グラフの濃淡（中） */
+    --tint-5: color-mix(in srgb, var(--main) 50%, #fff);       /* グラフの濃淡（濃）・主役に次ぐ要素 */
+    --tint-line: color-mix(in srgb, var(--main) 12%, #d8d8d8); /* 淡い線 */
+    --ink: #333;           /* 文字 */
+    --sub: #777;           /* 補足・注記 */
+    --gray-bg: #f0f0f0;    /* 補助の面 */
+    --gray: #d9d9d9;       /* 補助の要素 */
+    --line: #c8c8c8;       /* 細線 */
+    --r: 16px;             /* 角丸：面 */
+    --r-sm: 8px;           /* 角丸：小さな箱・ラベル */
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: transparent; }
+  body {
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP", "Meiryo", "Yu Gothic", sans-serif;
+    color: var(--ink); font-size: 18px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+
+  /* ───── キャンバス：書き出す範囲。大きさは SKILL.md の「サイズ」から選んで style に書く ─────
+     部品の色は下の役割の変数で決まる。.canvas.dark にすると濃い背景モード（地がテーマカラーの濃色）に切り替わる */
+  .canvas {
+    --bg: #fff;                          /* 地 */
+    --fg: var(--ink);  --fg-sub: var(--sub);
+    --band: var(--tint);   --band-fg: var(--ink);        /* 帯（.band）・面 */
+    --strong: var(--main); --strong-fg: #fff;            /* 主役の帯・カード（.strong） */
+    --soft: var(--tint-3); --soft-fg: var(--main-dark);  /* 丸いノード（.chip） */
+    --card: #fff; --card-fg: var(--ink); --card-line: var(--tint-line);  /* カード（.card） */
+    --accent: var(--main);                               /* 見出しの強調色 */
+    --wire: #9a9a9a;                                     /* つなぐ線（.wire）の既定 */
+    position: relative; overflow: hidden; background: var(--bg); color: var(--fg);
+    padding: 24px; display: flex; align-items: center; justify-content: center;
+  }
+  .canvas.dark {
+    --bg: var(--main-deep);
+    --fg: #fff; --fg-sub: rgba(255,255,255,.72);
+    --band: color-mix(in srgb, var(--main) 78%, var(--main-deep)); --band-fg: #fff;
+    --strong: #fff; --strong-fg: var(--main-dark);
+    --soft: color-mix(in srgb, var(--main) 45%, #fff); --soft-fg: var(--main-deep);
+    --card: #fff; --card-fg: var(--main-dark); --card-line: rgba(255,255,255,.55);
+    --accent: var(--main);
+    --wire: rgba(255,255,255,.85);
+  }
+  .canvas > svg:not(.wires) { width: 100%; height: 100%; display: block; font-family: inherit; overflow: visible; }
+
+  /* ───── 文字 ───── */
+  .label { font-size: 20px; font-weight: 700; line-height: 1.3; }
+  .note { font-size: 16px; color: var(--fg-sub); }
+  .em { color: var(--accent); font-weight: 700; }
+  .h { font-size: 22px; font-weight: 800; line-height: 1.3; }           /* 要素の見出し */
+  .t { font-size: 17px; line-height: 1.5; }                             /* 要素の説明（1〜2行） */
+  .num { font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; font-feature-settings: "palt"; }
+  .num small { font-size: 0.5em; font-weight: 700; margin-left: 0.04em; letter-spacing: 0; }
+  .num.main { color: var(--main); }
+  .center { text-align: center; }
+
+  /* ───── 構成図の部品 ───── */
+  /* 帯：層・領域・仕組みの1段。.strong で主役 */
+  .band { background: var(--band); color: var(--band-fg); border-radius: var(--r-sm); padding: 14px 22px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .band.strong, .card.strong, .chip.strong { background: var(--strong); color: var(--strong-fg); border-color: transparent; }
+  .band.col { flex-direction: column; gap: 6px; }
+  /* カード：白い箱。.outline は枠だけ、.head は見出し用の塗り */
+  .card { background: var(--card); color: var(--card-fg); border: 1.5px solid var(--card-line); border-radius: var(--r-sm); padding: 12px 18px; }
+  .card.outline { background: transparent; color: var(--fg); }
+  /* 見出し＋説明の対（左の柱など）：<div class="duo"><div class="duo-h">見出し</div><div class="duo-b">説明</div></div> */
+  .duo { display: flex; flex-direction: column; }
+  .duo-h { background: var(--card); color: var(--accent); border: 1.5px solid var(--card-line); border-radius: var(--r-sm) var(--r-sm) 0 0; padding: 12px 18px; font-size: 22px; font-weight: 800; text-align: center; }
+  .duo-b { border: 1.5px solid var(--card-line); border-top: none; border-radius: 0 0 var(--r-sm) var(--r-sm); padding: 12px 18px; font-size: 17px; text-align: center; line-height: 1.5; }
+  .dark .duo-h { color: var(--main); }
+  /* 丸いノード（関係者・役割など） */
+  .chip { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--soft); color: var(--soft-fg); border-radius: 999px; padding: 8px 22px; font-weight: 800; font-size: 19px; white-space: nowrap; }
+  /* 区切り線つきの並び：<div class="items"><span>A</span><span>B</span></div> */
+  .items { display: flex; justify-content: space-around; align-items: center; font-weight: 700; font-size: 17px; }
+  .items > * { flex: 1; text-align: center; padding: 0 10px; }
+  .items > * + * { border-left: 1.5px solid currentColor; border-left-color: color-mix(in srgb, currentColor 45%, transparent); }
+  /* 小さなラベル */
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--main); color: #fff; font-weight: 700; font-size: 16px; padding: 3px 14px; border-radius: 999px; white-space: nowrap; }
+  .pill.pale { background: var(--tint); color: var(--ink); }
+  .pill.dim { background: #3a3a3a; }
+  /* 旧来の箱（グラフの注記など） */
+  .box { background: var(--tint); border-radius: var(--r-sm); padding: 10px 16px; }
+  .box.main { background: var(--main); color: #fff; }
+  .box.gray { background: var(--gray-bg); }
+
+  /* ───── アイコン（Lucide）：文字の色を引き継ぐ ─────
+     <i class="icon" style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg)"></i>  --s で大きさ */
+  .icon { --s: 28px; display: inline-block; width: var(--s); height: var(--s); background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; flex: none; }
+  /* 円に入れたアイコン：.badge（淡色の円）、.badge.strong（主役）。--bs で円の大きさ（アイコンはその半分） */
+  .badge { --bs: 56px; width: var(--bs); height: var(--bs); border-radius: 50%; background: var(--tint-3); color: var(--main-dark); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .badge > .icon { width: calc(var(--bs) * 0.5); height: calc(var(--bs) * 0.5); }
+  .badge.strong { background: var(--main); color: #fff; }
+  .dark .badge { background: rgba(255,255,255,.14); color: #fff; }
+
+  /* イラスト（unDraw）：<img class="illust" src="il_team.svg"> */
+  .illust { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+
+  /* 人型の絵グラフ：<span class="people"><span class="person on"></span><span class="person"></span>…</span>。--w で幅 */
+  .people { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+  .person { --w: 22px; width: var(--w); height: calc(var(--w) * 82 / 26); background: var(--gray); -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 82'><circle cx='13' cy='8' r='7.5'/><rect x='6' y='18' width='14' height='30' rx='5'/><rect x='0.5' y='19' width='4.5' height='25' rx='2.25'/><rect x='21' y='19' width='4.5' height='25' rx='2.25'/><rect x='6.5' y='42' width='6' height='40' rx='3'/><rect x='13.5' y='42' width='6' height='40' rx='3'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 82'><circle cx='13' cy='8' r='7.5'/><rect x='6' y='18' width='14' height='30' rx='5'/><rect x='0.5' y='19' width='4.5' height='25' rx='2.25'/><rect x='21' y='19' width='4.5' height='25' rx='2.25'/><rect x='6.5' y='42' width='6' height='40' rx='3'/><rect x='13.5' y='42' width='6' height='40' rx='3'/></svg>") center / contain no-repeat; }
+  .person.on { background: var(--main); }
+
+  /* ───── つなぐ線（.wire）─────
+     要素に id を付け、キャンバスの中のどこかに置く。読み込み時に SVG の線として描かれる。
+     <i class="wire" data-from="a" data-to="b"></i>
+       data-from-side / data-to-side : r l t b（既定 r → l）
+       data-from-at / data-to-at     : 辺のどこから出すか 0〜1（既定 0.5）。match で相手の端にそろえて、まっすぐにする
+       data-shape : elbow（直角に折れる・既定） straight（直線） curve（曲線）
+       data-tone  : sub（グレー・既定） main（テーマカラー） light（淡色） fg（文字色。濃い背景で白）
+       data-w     : 線の太さ（既定 2。8 以上にすると太い矢印になる）
+       data-head  : end（既定） start both none
+       data-dot   : start end both（端に丸）
+       data-gap   : 要素から離す距離（既定 4）
+       data-label : 線の中ほどに添える文字（data-label-side="below" で下に） */
+  .wire { display: none; }
+  svg.wires { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+  .wire-label { font-size: 15px; font-weight: 700; }
+</style>
+<script>
+function drawWires() {
+  document.querySelectorAll('.canvas').forEach(cv => {
+    const NS = 'http://www.w3.org/2000/svg';
+    cv.querySelectorAll('svg.wires').forEach(s => s.remove());
+    const wires = cv.querySelectorAll('.wire');
+    if (!wires.length) return;
+    const c = cv.getBoundingClientRect();
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'wires');
+    svg.setAttribute('width', c.width); svg.setAttribute('height', c.height);
+    const tones = { sub: 'var(--wire)', main: 'var(--main)', light: 'var(--tint-5)', fg: 'var(--fg)' };
+    const N = { r: [1, 0], l: [-1, 0], t: [0, -1], b: [0, 1] };
+    const hz0 = s => s === 'l' || s === 'r';
+    const pt = (el, side, at, gap) => {
+      const q = el.getBoundingClientRect();
+      const x0 = q.left - c.left, y0 = q.top - c.top;
+      const p = { r: [x0 + q.width, y0 + q.height * at], l: [x0, y0 + q.height * at],
+                  t: [x0 + q.width * at, y0], b: [x0 + q.width * at, y0 + q.height] }[side];
+      return [p[0] + N[side][0] * gap, p[1] + N[side][1] * gap];
+    };
+    wires.forEach(w => {
+      const d = w.dataset, a = cv.querySelector('#' + d.from), b = cv.querySelector('#' + d.to);
+      if (!a || !b) { console.warn('wire: missing', d.from, d.to); return; }
+      const fs = d.fromSide || 'r', ts = d.toSide || 'l', gap = +(d.gap ?? 4);
+      const p1 = pt(a, fs, d.fromAt === 'match' ? .5 : +(d.fromAt ?? .5), gap), p2 = pt(b, ts, d.toAt === 'match' ? .5 : +(d.toAt ?? .5), gap);
+      // match：相手の端と同じ高さ（左右の辺）・同じ横位置（上下の辺）にそろえて、まっすぐな線にする
+      if (d.toAt === 'match') { if (hz0(ts)) p2[1] = p1[1]; else p2[0] = p1[0]; }
+      if (d.fromAt === 'match') { if (hz0(fs)) p1[1] = p2[1]; else p1[0] = p2[0]; }
+      const sw = +(d.w || 2), color = tones[d.tone || 'sub'] || d.tone, head = d.head || 'end';
+      const hl = Math.max(11, sw * 2.2), hw = Math.max(7, sw * 1.7);
+      const shape = d.shape || 'elbow', hz = s => s === 'l' || s === 'r';
+      let pts;
+      if (shape === 'straight') pts = [p1, p2];
+      else if (shape === 'elbow') {
+        if (hz(fs) && hz(ts)) { const mx = (p1[0] + p2[0]) / 2; pts = [p1, [mx, p1[1]], [mx, p2[1]], p2]; }
+        else if (!hz(fs) && !hz(ts)) { const my = (p1[1] + p2[1]) / 2; pts = [p1, [p1[0], my], [p2[0], my], p2]; }
+        else if (hz(fs)) pts = [p1, [p2[0], p1[1]], p2];
+        else pts = [p1, [p1[0], p2[1]], p2];
+        pts = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > .5);
+      }
+      // 端の向き（矢じりの向き）
+      let dirEnd, dirStart, path;
+      if (shape === 'curve') {
+        const k = Math.max(40, Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * .4);
+        const c1 = [p1[0] + N[fs][0] * k, p1[1] + N[fs][1] * k], c2 = [p2[0] + N[ts][0] * k, p2[1] + N[ts][1] * k];
+        dirEnd = [-N[ts][0], -N[ts][1]]; dirStart = [-N[fs][0], -N[fs][1]];
+        const e = head === 'end' || head === 'both' ? [p2[0] - dirEnd[0] * hl * .8, p2[1] - dirEnd[1] * hl * .8] : p2;
+        const s = head === 'start' || head === 'both' ? [p1[0] - dirStart[0] * hl * .8, p1[1] - dirStart[1] * hl * .8] : p1;
+        path = `M${s} C${c1} ${c2} ${e}`;
+      } else {
+        const unit = (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / L, (q[1] - p[1]) / L]; };
+        const n = pts.length;
+        dirEnd = unit(pts[n - 2], pts[n - 1]); dirStart = unit(pts[1], pts[0]);
+        const P = pts.map(p => p.slice());
+        if (head === 'end' || head === 'both') { P[n - 1][0] -= dirEnd[0] * hl * .8; P[n - 1][1] -= dirEnd[1] * hl * .8; }
+        if (head === 'start' || head === 'both') { P[0][0] -= dirStart[0] * hl * .8; P[0][1] -= dirStart[1] * hl * .8; }
+        path = 'M' + P.map(p => p.join(',')).join(' L');
+      }
+      const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+      el('path', { d: path, fill: 'none', 'stroke-width': sw, 'stroke-linejoin': 'miter', style: `stroke:${color}` });
+      const tri = (tip, dir) => {
+        const bx = tip[0] - dir[0] * hl, by = tip[1] - dir[1] * hl, px = -dir[1] * hw, py = dir[0] * hw;
+        el('path', { d: `M${tip} L${bx + px},${by + py} L${bx - px},${by - py} Z`, style: `fill:${color}` });
+      };
+      if (head === 'end' || head === 'both') tri(p2, dirEnd);
+      if (head === 'start' || head === 'both') tri(p1, dirStart);
+      const dot = d.dot || '';
+      if (dot === 'start' || dot === 'both') el('circle', { cx: p1[0], cy: p1[1], r: Math.max(6, sw * 3), style: `fill:${tones.fg}` });
+      if (dot === 'end' || dot === 'both') el('circle', { cx: p2[0], cy: p2[1], r: Math.max(6, sw * 3), style: `fill:${tones.fg}` });
+      if (d.label) {
+        // 一番長い区間の中ほどに置く
+        let seg = [p1, p2];
+        if (pts) { let best = 0; for (let i = 1; i < pts.length; i++) { const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (L > best) { best = L; seg = [pts[i - 1], pts[i]]; } } }
+        const mx = (seg[0][0] + seg[1][0]) / 2, my = (seg[0][1] + seg[1][1]) / 2;
+        const vertical = Math.abs(seg[1][0] - seg[0][0]) < 1;
+        const below = d.labelSide === 'below';
+        const t = el('text', vertical
+          ? { x: mx + 10, y: my, 'dominant-baseline': 'central', class: 'wire-label', style: `fill:${color === tones.sub ? 'var(--fg-sub)' : color}` }
+          : { x: mx, y: below ? my + 10 : my - 10, 'text-anchor': 'middle', 'dominant-baseline': below ? 'hanging' : 'auto', class: 'wire-label', style: `fill:${color === tones.sub ? 'var(--fg-sub)' : color}` });
+        t.textContent = d.label;
+      }
+    });
+    cv.appendChild(svg);
+  });
+}
+window.addEventListener('load', () => document.fonts.ready.then(drawWires));
+</script>
+</head>
+<body>
+<div class="canvas" style="width:560px;height:560px">
+  {{図：イラスト（img.illust）・図形やグラフ（svg）・構成図の部品（.band .card .duo .chip .items .icon .badge .wire）を組む}}
+</div>
+</body>
+</html>
