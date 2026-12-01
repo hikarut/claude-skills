@@ -14,7 +14,7 @@ After rendering, it checks the slide and prints warnings:
   - card panels packed too tightly (no room left for the standard card padding)
   - sparse cards (content fills less than half of the card height)
   - panel headings (.panel > .pill) smaller than 20px
-  - boxes nested three deep, text-only boxes inside panels (double frames), and more than two pills
+  - accent vertical bars beside text, boxes nested three deep, text-only boxes inside panels (double frames), and more than two pills
   - any text larger than 72px, even outside .num
   - four or more numbers with the same unit but no chart (<svg>) or pictogram (.person)
   - no picture at all (no illustration and no icon badge) in the content
@@ -168,6 +168,14 @@ CHECK_JS = """
       }
   });
   if (dbl.size) out.push(`二重枠：パネルの中で文章だけを枠で囲んでいる「${[...dbl].slice(0, 3).join('」「')}」 → 枠を外し、太字の見出しと余白で区切る`);
+  // 縦線のアクセント（左だけの枠線）
+  const bars = new Set();
+  document.querySelectorAll('.content *').forEach(el => {
+    const cs = getComputedStyle(el);
+    const l = parseFloat(cs.borderLeftWidth), t = parseFloat(cs.borderTopWidth), r = parseFloat(cs.borderRightWidth);
+    if (l >= 2 && cs.borderLeftStyle === 'solid' && t === 0 && r === 0 && el.textContent.trim()) bars.add(el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 12));
+  });
+  if (bars.size) out.push(`文の横に縦線がある「${[...bars].slice(0, 3).join('」「')}」 → 縦線を外し、文字の大きさ・太さ・色で強調する`);
   const pills = [...document.querySelectorAll('.content .pill')].filter(p => !p.closest('.span')).length;  // 期間バーのラベルは図の一部なので数えない
   if (pills > 2) out.push(`ピル（ラベルの箱）が多い（${pills}個）→ 見出しは .ph（太字の文字）にし、ピルは2つまでにする`);
   // 2c) 大きすぎる数字
