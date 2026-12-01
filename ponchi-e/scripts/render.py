@@ -14,6 +14,8 @@ After rendering, it checks the slide and prints warnings:
   - card panels packed too tightly (no room left for the standard card padding)
   - sparse cards (content fills less than half of the card height)
   - panel headings (.panel > .pill) smaller than 20px
+  - a key message that does not end with 「。」
+  - accent vertical bars beside text, boxes nested three deep, text-only boxes inside panels (double frames), and more than two pills
   - any text larger than 72px, even outside .num
   - four or more numbers with the same unit but no chart (<svg>) or pictogram (.person)
   - no picture at all (no illustration and no icon badge) in the content
@@ -109,6 +111,7 @@ CHECK_JS = """
   // 2d) 内側の余白が狭すぎるカード・パネル
   document.querySelectorAll('.card, .panel').forEach(el => {
     const cs = getComputedStyle(el);
+    if (cs.backgroundColor === 'rgba(0, 0, 0, 0)' && parseFloat(cs.borderTopWidth) === 0) return;  // 面のないパネル（点線で区切る場合）は除く
     const v = Math.min(parseFloat(cs.paddingTop), parseFloat(cs.paddingBottom));
     const h = Math.min(parseFloat(cs.paddingLeft), parseFloat(cs.paddingRight));
     if (el.getBoundingClientRect().height > 60 && (v < 14 || h < 18))
@@ -136,6 +139,46 @@ CHECK_JS = """
     const fs = parseFloat(getComputedStyle(pl).fontSize);
     if (fs < 20) out.push(`パネルの見出しが小さい（${fs}px < 20px）：「${pl.textContent.trim().slice(0, 16)}」`);
   });
+  // 2j) 意味のない四角の囲み：箱の中の箱の中の箱（3段の入れ子）と、ピルの多用
+  const isBox = el => {
+    if (el.matches('.badge, .hub, .node, .ring, .person, .icon, .link, .link *, svg, svg *, img')) return false;
+    const cs = getComputedStyle(el), q = el.getBoundingClientRect();
+    if (q.height < 30 || q.width < 40) return false;
+    if (parseFloat(cs.borderTopLeftRadius) >= Math.min(q.width, q.height) / 2 - 1) return false;
+    const bg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+    return bg || parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && cs.borderTopStyle !== 'dashed';
+  };
+  const nested = new Set();
+  document.querySelectorAll('.content *').forEach(el => {
+    if (!isBox(el)) return;
+    let depth = 0;
+    for (let a = el.parentElement; a && !a.classList.contains('content'); a = a.parentElement) if (isBox(a)) depth++;
+    if (depth >= 2) nested.add(el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 12));
+  });
+  if (nested.size) out.push(`箱が3段に入れ子になっている：「${[...nested].slice(0, 3).join('」「')}」 → 内側の箱を外し、太字・記号・余白で見せる`);
+  // 二重枠：面・カードの中に、文章だけを入れた枠がある
+  const dbl = new Set();
+  document.querySelectorAll('.content *').forEach(el => {
+    if (!isBox(el) || el.matches('.pill, .chip, .outcome') || el.querySelector('img, svg, .badge, .num, .person, .icon')) return;
+    if (el.textContent.replace(/\\s/g, '').length < 10 || el.getBoundingClientRect().height < 50) return;
+    for (let a = el.parentElement; a && !a.classList.contains('content'); a = a.parentElement)
+      if (isBox(a) && parseFloat(getComputedStyle(a).borderTopLeftRadius) >= 12) {
+        const r = el.getBoundingClientRect(), ra = a.getBoundingClientRect();
+        if (r.width >= ra.width - 2 && Math.abs(r.top - ra.top) < 2) break;  // 列・パネルの見出し帯は除く
+        dbl.add(el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 12)); break;
+      }
+  });
+  if (dbl.size) out.push(`二重枠：パネルの中で文章だけを枠で囲んでいる「${[...dbl].slice(0, 3).join('」「')}」 → 枠を外し、太字の見出しと余白で区切る`);
+  // 縦線のアクセント（左だけの枠線）
+  const bars = new Set();
+  document.querySelectorAll('.content *').forEach(el => {
+    const cs = getComputedStyle(el);
+    const l = parseFloat(cs.borderLeftWidth), t = parseFloat(cs.borderTopWidth), r = parseFloat(cs.borderRightWidth);
+    if (l >= 2 && cs.borderLeftStyle === 'solid' && t === 0 && r === 0 && el.textContent.trim()) bars.add(el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 12));
+  });
+  if (bars.size) out.push(`文の横に縦線がある「${[...bars].slice(0, 3).join('」「')}」 → 縦線を外し、文字の大きさ・太さ・色で強調する`);
+  const pills = [...document.querySelectorAll('.content .pill')].filter(p => !p.closest('.span')).length;  // 期間バーのラベルは図の一部なので数えない
+  if (pills > 2) out.push(`ピル（ラベルの箱）が多い（${pills}個）→ 見出しは .ph（太字の文字）にし、ピルは2つまでにする`);
   // 2c) 大きすぎる数字
   document.querySelectorAll('.num').forEach(n => {
     const fs = parseFloat(getComputedStyle(n).fontSize);
@@ -147,6 +190,9 @@ CHECK_JS = """
     const fs = parseFloat(getComputedStyle(el).fontSize);
     if (fs > MAX_NUM) out.push(`文字が大きすぎる（${fs}px > ${MAX_NUM}px）：「${el.textContent.trim().slice(0, 12)}」 → .num を使い、前後の文字は <small> で半分にする`);
   });
+  // 2k) キーメッセージの句点
+  const km = document.querySelector('.key-message');
+  if (km && !/。\\s*$/.test(km.textContent)) out.push('キーメッセージの最後に「。」がない → 文の最後に「。」を付ける');
   // 2h) 数字があるのにグラフ・図解がない
   const c2 = document.querySelector('.content');
   if (c2) {
@@ -154,7 +200,7 @@ CHECK_JS = """
     const units = {};
     for (const m of c2.innerText.matchAll(/\\d[\\d,.]*\\s*(?:万|億)?\\s*(名|人|%|％|件|社|円|倍|時間|pt)/g)) units[m[1]] = (units[m[1]] || 0) + 1;
     const [unit, n] = Object.entries(units).sort((a, b) => b[1] - a[1])[0] || ['', 0];
-    const charts = [...c2.querySelectorAll('svg, .person')].filter(e => { const q = e.getBoundingClientRect(); return e.classList.contains('person') || (q.width >= 120 && q.height >= 60); });
+    const charts = [...c2.querySelectorAll('svg, .person')].filter(e => { const q = e.getBoundingClientRect(); return e.classList.contains('person') || (q.width >= 80 && q.height >= 60); });
     if (n >= 4 && !charts.length)
       out.push(`「${unit}」の数字が${n}個あるのにグラフ・図解がない → SKILL.md の「数字の見せ方」から図を選び、references/charts_*.html の <svg> を使う（人数なら人型 .person）`);
   }
@@ -169,7 +215,7 @@ CHECK_JS = """
   if (content) {
     const n = content.innerText.replace(/\\s/g, '').length;
     if (n > MAX_CHARS) out.push(`文字が多い（${n}字 > ${MAX_CHARS}字。目安は350〜450字）→ 言い回しを短くする`);
-    if (n < MIN_CHARS) out.push(`情報が少ない（${n}字 < ${MIN_CHARS}字。目安は350〜450字）→ 各要素に中身・具体例・補足・示唆を足す`);
+    if (n < MIN_CHARS) out.push(`情報が少ない（${n}字 < ${MIN_CHARS}字。目安は350〜450字）→ 新しい事実（具体例・数字・対象・前提・注意点）を足す。言い換えや重複で埋めない`);
   }
   // 4) フッター（出所）との重なり
   const src = document.querySelector('.source');

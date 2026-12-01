@@ -76,7 +76,20 @@
   .soft-gray { background: var(--gray-bg); border-radius: var(--r); }                     /* 補助パネル */
   /* パネルとカード：余白は上の変数で統一する。個別のスライドで padding や gap を書き換えない */
   .panel { display: flex; flex-direction: column; gap: var(--gap-card); padding: var(--pad-panel); }   /* .soft / .soft-gray と組み合わせる */
-  .panel > .pill { align-self: flex-start; margin-bottom: 2px; font-size: 20px; padding: 4px 18px; }   /* パネルの見出しは大きく */
+  .panel > .pill { align-self: flex-start; margin-bottom: 2px; font-size: 20px; padding: 4px 18px; }   /* タグとして使うときだけ。見出しには .ph を使う */
+  /* 見出し：箱で囲まず、太字の文字で示す（アイコンを添えてよい）。<div class="ph"><i class="icon" …></i>導入1年の成果</div> */
+  .ph { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; line-height: 1.3; }
+  .ph .icon { width: 26px; height: 26px; }
+  .ph.main { color: var(--main); } .ph.main .icon { background: var(--main); }
+  .ph small { font-size: 16px; font-weight: 700; color: var(--sub); }
+  /* 示唆：箱で囲まず、見出し語をメインカラーの太字にして文を続ける */
+  .shisa { font-size: 18px; font-weight: 700; line-height: 1.55; }   /* 縦線・枠で飾らない */
+  .shisa::before { content: "示唆"; display: block; font-size: 17px; font-weight: 800; color: var(--main); margin-bottom: 2px; }
+  /* 流れの先（今後・結果）：見出しの語だけにせず、下向きの矢印と文で示す。<div class="down-tri"></div><div class="outcome">…していく</div>（文は枠で囲まない） */
+  .down-tri { align-self: center; width: 0; height: 0; border-left: 60px solid transparent; border-right: 60px solid transparent; border-top: 18px solid var(--gray); margin: 4px 0 2px; }
+  .outcome { font-size: 18px; font-weight: 700; line-height: 1.5; }   /* 枠で囲まない */
+  /* 結論の一文：パネルの中で一番言いたいことを、本文より大きな太字で置く */
+  .lead { font-size: 22px; font-weight: 800; line-height: 1.45; }
   .card { background: #fff; border-radius: var(--r-sm); padding: var(--pad-card); }
   .card.fill { flex: 1; display: flex; flex-direction: column; justify-content: center; }             /* 高さをそろえるときだけ使う。中身が少ないカードを引き伸ばさない */
   .card.fill.row { flex-direction: row; align-items: center; justify-content: flex-start; gap: 20px; }  /* 横並び（イラスト＋文字など） */

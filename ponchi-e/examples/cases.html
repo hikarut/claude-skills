@@ -1,18 +1,18 @@
 <!-- パターン: cases（同じ重みの2〜3項目を、見出し＋説明＋画像＋結論のカードで並べる）
      導入事例・実績・プロフィール・活動紹介、理由・特長・ポイントなど。見出しは濃いグレーの帯、本文はグレーの面。
-     理由・特長を並べるときは、見出し帯を「① 理由の一言」にし、最下段のピルを「その結果」などにして、
+     理由・特長を並べるときは、見出し帯を「① 理由の一言」にし、最下段のラベル（「成果」の文字）を「結果」などにして、
      結論の一言でキーメッセージにつなげる。必要ならカードの上に「＜〜の3つの理由＞」の小見出しを置く。
      画像はユーザーから受け取った写真・スクリーンショット・書影などを白い枠に入れる。ない場合は unDraw から、各項目の中身を表すイラストを1点ずつ選んで入れる（アイコンで代用しない）。
-     最下段に成果などの共通の観点を揃えて置く（区切り線は引かず、白い面で分ける） -->
+     画像の下に成果などの共通の観点を揃えて置く。画像と成果は1つの白い枠にまとめる（別々の枠にしない） -->
 <style>
   .case { position: absolute; top: 0; width: 384px; height: 510px; display: flex; flex-direction: column; background: var(--gray-bg); border-radius: var(--r); overflow: hidden; }
   .case-h { height: 58px; flex: none; background: var(--pill); color: #fff; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 22px; font-weight: 800; }
   .case-h small { font-size: 16px; font-weight: 700; opacity: .75; }
   .case p { padding: 18px 24px 0; font-size: 18px; line-height: 1.6; }
-  .case-img { margin: 14px 24px 0; flex: 1; min-height: 0; background: #fff; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; }
+  .case-img { margin: 14px 24px 24px; flex: 1; min-height: 0; background: #fff; border-radius: var(--r-sm); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px 0; }   /* 画像と成果を1つの白い枠にまとめる（別々の枠にしない） */
   .case-img img { height: 160px; }
-  .case-kpi { white-space: nowrap; height: 76px; margin: 14px 24px 24px; padding: 0; background: #fff; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; gap: 14px; flex: none; }
-  .case-kpi .pill { font-size: 16px; padding: 2px 12px; }
+  .case-kpi { white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .case-kpi .kpi-lab { font-size: 16px; font-weight: 800; color: var(--sub); }
   .case-kpi .lbl { font-size: 19px; font-weight: 700; }
   .case-kpi .num { font-size: 40px; color: #1a1a1a; }
   .case-kpi .num small { font-size: 0.55em; }
@@ -20,26 +20,23 @@
 <div class="slide">
   <div class="header">
     <div class="title">カスタマーデジタルツインの導入事例</div>
-    <div class="key-message">業種を問わず、施策を事前に検証することで、<span class="em">購買率や解約率などの主要指標</span>を改善している</div>
+    <div class="key-message">業種を問わず、施策を事前に検証することで、<span class="em">購買率や解約率などの主要指標</span>を改善している。</div>
   </div>
   <div class="content">
     <div class="case" style="left:0">
       <div class="case-h">小売A社<small>EC・店舗</small></div>
       <p>会員300万人の購買データを統合。<br>クーポン施策をツインで比較し、<br>配信する対象を絞り込んだ。</p>
-      <div class="case-img"><img src="il_retail.svg" alt=""></div>
-      <div class="case-kpi"><span class="pill">成果</span><span class="lbl">購買率</span><span class="num">1.4<small>倍</small></span></div>
+      <div class="case-img"><img src="il_retail.svg" alt=""><div class="case-kpi"><span class="kpi-lab">成果</span><span class="lbl">購買率</span><span class="num">1.4<small>倍</small></span></div></div>
     </div>
     <div class="case" style="left:408px">
       <div class="case-h">通信B社<small>モバイル</small></div>
       <p>解約の予兆がある顧客をツインで抽出。<br>引き止め施策を事前に検証してから<br>実行した。</p>
-      <div class="case-img"><img src="il_telecom.svg" alt=""></div>
-      <div class="case-kpi"><span class="pill">成果</span><span class="lbl">解約率</span><span class="num">−18<small>%</small></span></div>
+      <div class="case-img"><img src="il_telecom.svg" alt=""><div class="case-kpi"><span class="kpi-lab">成果</span><span class="lbl">解約率</span><span class="num">−18<small>%</small></span></div></div>
     </div>
     <div class="case" style="left:816px">
       <div class="case-h">金融C社<small>リテール銀行</small></div>
       <p>ライフイベントと取引履歴を学習。<br>商品を提案するタイミングを<br>顧客ごとに最適化した。</p>
-      <div class="case-img"><img src="il_finance.svg" alt=""></div>
-      <div class="case-kpi"><span class="pill">成果</span><span class="lbl">成約率</span><span class="num">1.6<small>倍</small></span></div>
+      <div class="case-img"><img src="il_finance.svg" alt=""><div class="case-kpi"><span class="kpi-lab">成果</span><span class="lbl">成約率</span><span class="num">1.6<small>倍</small></span></div></div>
     </div>
   </div>
   <div class="source">出所：導入企業へのヒアリングをもとに作成（お手本のため数値は架空）</div>
