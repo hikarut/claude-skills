@@ -14,6 +14,7 @@ After rendering, it checks the slide and prints warnings:
   - card panels packed too tightly (no room left for the standard card padding)
   - sparse cards (content fills less than half of the card height)
   - panel headings (.panel > .pill) smaller than 20px
+  - a key message that does not end with 「。」
   - accent vertical bars beside text, boxes nested three deep, text-only boxes inside panels (double frames), and more than two pills
   - any text larger than 72px, even outside .num
   - four or more numbers with the same unit but no chart (<svg>) or pictogram (.person)
@@ -189,6 +190,9 @@ CHECK_JS = """
     const fs = parseFloat(getComputedStyle(el).fontSize);
     if (fs > MAX_NUM) out.push(`文字が大きすぎる（${fs}px > ${MAX_NUM}px）：「${el.textContent.trim().slice(0, 12)}」 → .num を使い、前後の文字は <small> で半分にする`);
   });
+  // 2k) キーメッセージの句点
+  const km = document.querySelector('.key-message');
+  if (km && !/。\\s*$/.test(km.textContent)) out.push('キーメッセージの最後に「。」がない → 文の最後に「。」を付ける');
   // 2h) 数字があるのにグラフ・図解がない
   const c2 = document.querySelector('.content');
   if (c2) {
@@ -211,7 +215,7 @@ CHECK_JS = """
   if (content) {
     const n = content.innerText.replace(/\\s/g, '').length;
     if (n > MAX_CHARS) out.push(`文字が多い（${n}字 > ${MAX_CHARS}字。目安は350〜450字）→ 言い回しを短くする`);
-    if (n < MIN_CHARS) out.push(`情報が少ない（${n}字 < ${MIN_CHARS}字。目安は350〜450字）→ 各要素に中身・具体例・補足・示唆を足す`);
+    if (n < MIN_CHARS) out.push(`情報が少ない（${n}字 < ${MIN_CHARS}字。目安は350〜450字）→ 新しい事実（具体例・数字・対象・前提・注意点）を足す。言い換えや重複で埋めない`);
   }
   // 4) フッター（出所）との重なり
   const src = document.querySelector('.source');
