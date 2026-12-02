@@ -148,6 +148,19 @@ def add_item(slide, it, font, base):
     elif t == 'text':
         shp = slide.shapes.add_textbox(px(it['x']), px(it['y']), px(it['w']), px(it['h']))
         fill_text(shp.text_frame, it, font)
+    elif t == 'box' and it.get('shape') == 'poly':
+        # 多角形（立体の上面・側面、三角など）：頂点の座標 pts で描く
+        pts = it['pts']
+        fb = slide.shapes.build_freeform(px(pts[0][0]), px(pts[0][1]), scale=1.0)
+        fb.add_line_segments([(px(x), px(y)) for x, y in pts[1:]], close=True)
+        shp = fb.convert_to_shape()
+        if it.get('fill'):
+            shp.fill.solid()
+            shp.fill.fore_color.rgb = rgb(it['fill'])
+        else:
+            shp.fill.background()
+        set_line(shp.line, it.get('line'), it.get('lw', 1), it.get('dash', False))
+        shp.shadow.inherit = False
     elif t == 'box':
         kind = it.get('shape', 'rect')
         shp = slide.shapes.add_shape(SHAPES[kind], px(it['x']), px(it['y']), px(it['w']), px(it['h']))

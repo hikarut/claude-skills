@@ -7,6 +7,7 @@
   /* メインカラー（--main）は theme.css で指定する。以下の濃淡はメインカラーから自動で作る */
   :root {
     --main-dark: color-mix(in srgb, var(--main) 76%, #000);    /* 強調テキスト */
+    --main-deep: color-mix(in srgb, var(--main) 42%, #0c0a20); /* 濃い背景（図だけの .canvas.dark）の地 */
     --tint: color-mix(in srgb, var(--main) 10%, #fff);         /* 本題エリアの淡い面 */
     --tint-2: color-mix(in srgb, var(--main) 5%, #fff);        /* さらに淡い面・帯矢印 */
     --tint-3: color-mix(in srgb, var(--main) 17%, #fff);       /* 淡い面より一段濃い面 */
@@ -19,6 +20,8 @@
     --gray: #d9d9d9;       /* 補助の円・矢印 */
     --line: #c8c8c8;       /* 点線・細線 */
     --pill: #3a3a3a;       /* ラベル（ピル） */
+    --fg: var(--ink); --fg-sub: var(--sub);  /* つなぐ線（.wire）の丸・ラベルの色 */
+    --wire: #999;          /* つなぐ線の既定の色 */
     --r: 16px;             /* 角丸：面・カード・パネル */
     --r-sm: 8px;           /* 角丸：小さな箱・ラベル・見出し帯・画像枠 */
     /* 余白の段階：外側ほど広く、内側ほど狭くする（パネルどうし > パネルの内側 > カードの内側 > カードどうし > 見出しと本文） */
@@ -35,6 +38,11 @@
     color: var(--ink); font-size: 18px; line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
+  /* 図だけ（スライドの一部に貼る画像）：<div class="canvas" style="width:1200px;height:560px">…</div>。大きさは references/figure.md */
+  html:has(.canvas), body:has(.canvas) { width: auto; height: auto; overflow: visible; }
+  .canvas { position: relative; overflow: hidden; background: #fff; padding: 24px; display: flex; align-items: center; justify-content: center; }
+  .canvas.dark { background: var(--main-deep); color: #fff; --fg: #fff; --fg-sub: rgba(255,255,255,.72); --wire: rgba(255,255,255,.85); }
+  .canvas.dark .card { color: var(--ink); }
   .slide { position: relative; width: 1280px; height: 720px; padding: 34px 40px 38px; display: flex; flex-direction: column; }
 
   /* ヘッダー（タイトル → キーメッセージ）：フォーマット固定 */
@@ -148,10 +156,134 @@
   .badge.gray { background: var(--gray-bg); }   /* 白い面の上で使う */
   .badge.white { background: #fff; }            /* グレーの面（.soft-gray）の上で使う */
 
+  /* ───── 立体（.solid）：正面＋上面＋右側面で、奥行きのある箱にする（使い方は references/parts.md）─────
+     <div class="solid s3">…正面の中身…</div>  --d で奥行き（既定 24px）。上と右に --d の余白を自動で取る。
+     濃さは .s1（淡）〜 .s5（濃）。.s3 がメインカラーそのもの */
+  .solid { --d: 24px; --c: var(--main); --c-fg: #fff; position: relative; background: var(--c); color: var(--c-fg); margin: var(--d) var(--d) 0 0; display: flex; align-items: center; }
+  .solid::before, .solid::after { content: ""; position: absolute; pointer-events: none; }
+  .solid::before { left: 0; bottom: 100%; width: calc(100% + var(--d)); height: var(--d); background: color-mix(in srgb, var(--c) 62%, #fff); clip-path: polygon(var(--d) 0, 100% 0, calc(100% - var(--d)) 100%, 0 100%); }  /* 上面 */
+  .solid::after { left: 100%; top: calc(var(--d) * -1); width: var(--d); height: 100%; background: color-mix(in srgb, var(--c) 70%, #000); clip-path: polygon(0 var(--d), 100% 0, 100% calc(100% - var(--d)), 0 100%); }  /* 右側面 */
+  .solid.s1 { --c: var(--tint-5); --c-fg: var(--main-dark); }
+  .solid.s2 { --c: color-mix(in srgb, var(--main) 72%, #fff); }
+  .solid.s3 { --c: var(--main); }
+  .solid.s4 { --c: color-mix(in srgb, var(--main) 78%, #000); }
+  .solid.s5 { --c: color-mix(in srgb, var(--main) 55%, #0c0a20); }
+  .solid.gray { --c: var(--gray); --c-fg: var(--ink); }
+  .solid .icon { background: currentColor; }
+  .solid > .sep { align-self: stretch; width: 2px; margin: 14px 0; background: currentColor; opacity: .3; flex: none; }  /* 正面の中の縦の区切り */
+
+  /* ───── 層・仕組みの帯（.tier）と、区切り線つきの並び（.items）─────
+     <div class="tier"><div class="ph">学習プラットフォーム</div><div class="items"><span>A</span><span>B</span></div></div>  .tier.main で主役 */
+  .tier { background: var(--tint); border-radius: var(--r-sm); padding: 14px 22px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .tier.main { background: var(--main); color: #fff; }
+  .tier.main .icon { background: #fff; }
+  .tier.col { flex-direction: column; gap: 6px; }
+  .items { display: flex; justify-content: space-around; align-items: center; font-weight: 700; font-size: 17px; }
+  .items > * { flex: 1; text-align: center; padding: 0 10px; }
+  .items > * + * { border-left: 1.5px solid color-mix(in srgb, currentColor 45%, transparent); }
+  .card.main { background: var(--main); color: #fff; }   /* 主役のカード（説明のカードの中で1つだけ） */
+  .card.main .icon { background: #fff; }
+  .chip.round { border-radius: 999px; background: var(--tint-3); color: var(--main-dark); padding: 8px 22px; font-size: 19px; font-weight: 800; margin: 0; white-space: nowrap; }  /* 線でつながる役割・関係者のノード */
+  .chip.round .icon { width: 24px; height: 24px; background: var(--main-dark); }
+
+  /* ───── つなぐ線（.wire）：要素に id を付け、<i class="wire" data-from="a" data-to="b"></i> を置くと、読み込み時に線が描かれる（使い方は references/parts.md）───── */
+  .wire { display: none; }
+  svg.wires { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 1; }
+  .wire-label { font-size: 16px; font-weight: 700; }
+
   /* フッター */
   .source { position: absolute; left: 40px; bottom: 10px; font-size: 13px; color: var(--sub); }
   .page-info { position: absolute; right: 40px; bottom: 10px; font-size: 13px; color: var(--sub); }
 </style>
+<script>
+function drawWires() {
+  document.querySelectorAll('.slide, .canvas').forEach(cv => {
+    const NS = 'http://www.w3.org/2000/svg';
+    cv.querySelectorAll('svg.wires').forEach(s => s.remove());
+    const wires = cv.querySelectorAll('.wire');
+    if (!wires.length) return;
+    const c = cv.getBoundingClientRect();
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'wires');
+    svg.setAttribute('width', c.width); svg.setAttribute('height', c.height);
+    const tones = { sub: 'var(--wire)', main: 'var(--main)', light: 'var(--tint-5)', fg: 'var(--fg)' };
+    const N = { r: [1, 0], l: [-1, 0], t: [0, -1], b: [0, 1] };
+    const hz0 = s => s === 'l' || s === 'r';
+    const pt = (el, side, at, gap) => {
+      const q = el.getBoundingClientRect();
+      const x0 = q.left - c.left, y0 = q.top - c.top;
+      const p = { r: [x0 + q.width, y0 + q.height * at], l: [x0, y0 + q.height * at],
+                  t: [x0 + q.width * at, y0], b: [x0 + q.width * at, y0 + q.height] }[side];
+      return [p[0] + N[side][0] * gap, p[1] + N[side][1] * gap];
+    };
+    wires.forEach(w => {
+      const d = w.dataset, a = cv.querySelector('#' + d.from), b = cv.querySelector('#' + d.to);
+      if (!a || !b) { console.warn('wire: missing', d.from, d.to); return; }
+      const fs = d.fromSide || 'r', ts = d.toSide || 'l', gap = +(d.gap ?? 4);
+      const p1 = pt(a, fs, d.fromAt === 'match' ? .5 : +(d.fromAt ?? .5), gap), p2 = pt(b, ts, d.toAt === 'match' ? .5 : +(d.toAt ?? .5), gap);
+      // match：相手の端と同じ高さ（左右の辺）・同じ横位置（上下の辺）にそろえて、まっすぐな線にする
+      if (d.toAt === 'match') { if (hz0(ts)) p2[1] = p1[1]; else p2[0] = p1[0]; }
+      if (d.fromAt === 'match') { if (hz0(fs)) p1[1] = p2[1]; else p1[0] = p2[0]; }
+      const sw = +(d.w || 2), color = tones[d.tone || 'sub'] || d.tone, head = d.head || 'end';
+      const hl = Math.max(11, sw * 2.2), hw = Math.max(7, sw * 1.7);
+      const shape = d.shape || 'elbow', hz = s => s === 'l' || s === 'r';
+      let pts;
+      if (shape === 'straight') pts = [p1, p2];
+      else if (shape === 'elbow') {
+        if (hz(fs) && hz(ts)) { const mx = (p1[0] + p2[0]) / 2; pts = [p1, [mx, p1[1]], [mx, p2[1]], p2]; }
+        else if (!hz(fs) && !hz(ts)) { const my = (p1[1] + p2[1]) / 2; pts = [p1, [p1[0], my], [p2[0], my], p2]; }
+        else if (hz(fs)) pts = [p1, [p2[0], p1[1]], p2];
+        else pts = [p1, [p1[0], p2[1]], p2];
+        pts = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > .5);
+      }
+      // 端の向き（矢じりの向き）
+      let dirEnd, dirStart, path;
+      if (shape === 'curve') {
+        const k = Math.max(40, Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * .4);
+        const c1 = [p1[0] + N[fs][0] * k, p1[1] + N[fs][1] * k], c2 = [p2[0] + N[ts][0] * k, p2[1] + N[ts][1] * k];
+        dirEnd = [-N[ts][0], -N[ts][1]]; dirStart = [-N[fs][0], -N[fs][1]];
+        const e = head === 'end' || head === 'both' ? [p2[0] - dirEnd[0] * hl * .8, p2[1] - dirEnd[1] * hl * .8] : p2;
+        const s = head === 'start' || head === 'both' ? [p1[0] - dirStart[0] * hl * .8, p1[1] - dirStart[1] * hl * .8] : p1;
+        path = `M${s} C${c1} ${c2} ${e}`;
+      } else {
+        const unit = (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / L, (q[1] - p[1]) / L]; };
+        const n = pts.length;
+        dirEnd = unit(pts[n - 2], pts[n - 1]); dirStart = unit(pts[1], pts[0]);
+        const P = pts.map(p => p.slice());
+        if (head === 'end' || head === 'both') { P[n - 1][0] -= dirEnd[0] * hl * .8; P[n - 1][1] -= dirEnd[1] * hl * .8; }
+        if (head === 'start' || head === 'both') { P[0][0] -= dirStart[0] * hl * .8; P[0][1] -= dirStart[1] * hl * .8; }
+        path = 'M' + P.map(p => p.join(',')).join(' L');
+      }
+      const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+      el('path', { d: path, fill: 'none', 'stroke-width': sw, 'stroke-linejoin': 'miter', style: `stroke:${color}` });
+      const tri = (tip, dir) => {
+        const bx = tip[0] - dir[0] * hl, by = tip[1] - dir[1] * hl, px = -dir[1] * hw, py = dir[0] * hw;
+        el('path', { d: `M${tip} L${bx + px},${by + py} L${bx - px},${by - py} Z`, style: `fill:${color}` });
+      };
+      if (head === 'end' || head === 'both') tri(p2, dirEnd);
+      if (head === 'start' || head === 'both') tri(p1, dirStart);
+      const dot = d.dot || '';
+      const dotColor = tones[d.dotTone] || tones.fg;
+      if (dot === 'start' || dot === 'both') el('circle', { cx: p1[0], cy: p1[1], r: Math.max(6, sw * 3), style: `fill:${dotColor}` });
+      if (dot === 'end' || dot === 'both') el('circle', { cx: p2[0], cy: p2[1], r: Math.max(6, sw * 3), style: `fill:${dotColor}` });
+      if (d.label) {
+        // 一番長い区間の中ほどに置く
+        let seg = [p1, p2];
+        if (pts) { let best = 0; for (let i = 1; i < pts.length; i++) { const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (L > best) { best = L; seg = [pts[i - 1], pts[i]]; } } }
+        const mx = (seg[0][0] + seg[1][0]) / 2, my = (seg[0][1] + seg[1][1]) / 2;
+        const vertical = Math.abs(seg[1][0] - seg[0][0]) < 1;
+        const below = d.labelSide === 'below';
+        const t = el('text', vertical
+          ? { x: mx + 10, y: my, 'dominant-baseline': 'central', class: 'wire-label', style: `fill:${color === tones.sub ? 'var(--fg-sub)' : color}` }
+          : { x: mx, y: below ? my + 10 : my - 10, 'text-anchor': 'middle', 'dominant-baseline': below ? 'hanging' : 'auto', class: 'wire-label', style: `fill:${color === tones.sub ? 'var(--fg-sub)' : color}` });
+        t.textContent = d.label;
+      }
+    });
+    cv.appendChild(svg);
+  });
+}
+window.addEventListener('load', () => document.fonts.ready.then(drawWires));
+</script>
 </head>
 <body>
 <div class="slide">

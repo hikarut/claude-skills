@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""Render a 1280x720 HTML slide to a 16:9 PNG (2x = 2560x1440).
+"""Render a 1280x720 HTML slide to a 16:9 PNG (2x = 2560x1440),
+or a figure only (<div class="canvas" style="width:…;height:…">) to a PNG of the canvas size (2x).
 
   render.py <slide.html> <out.png>
+
+Connecting lines (.wire) are drawn again just before the screenshot.
+For a figure only (.canvas), the slide-only checks (key message, character count,
+content area, footer) are skipped, the minimum text size is 14px, and it also checks
+that nothing sticks out of the canvas.
 
 After rendering, it checks the slide and prints warnings:
   - text smaller than the minimum size (16px; footer 13px)
@@ -30,6 +36,7 @@ if len(sys.argv) != 3:
     sys.exit(__doc__)
 
 MIN_TEXT = 16      # 本文・補足の最小サイズ
+MIN_TEXT_FIGURE = 14  # 図だけ（.canvas）のときの最小サイズ（縮めて貼られることがあるので少し小さくてよい）
 MIN_FOOTER = 13    # 出所・コピーライト
 MAX_GAP = 48       # パネルの下に残してよい空き（px）
 MAX_NUM = 72       # 数字（.num）の最大サイズ（px）
@@ -224,6 +231,20 @@ CHECK_JS = """
     content.querySelectorAll('*').forEach(c => { const cr = c.getBoundingClientRect(); if (cr.height) cb = Math.max(cb, cr.bottom); });
     if (cb > st - 4) out.push(`コンテンツが出所に重なっている（${Math.round(cb - st + 4)}px）`);
   }
+  // 5b) 図だけ（.canvas）からのはみ出し
+  const cv = document.querySelector('.canvas');
+  if (cv) {
+    const c = cv.getBoundingClientRect();
+    cv.querySelectorAll('*').forEach(el => {
+      if (el.closest('svg.wires')) return;
+      const q = el.getBoundingClientRect(); if (!q.width || !q.height) return;
+      if (q.left < c.left - 1 || q.top < c.top - 1 || q.right > c.right + 1 || q.bottom > c.bottom + 1)
+        out.push(`キャンバスからはみ出し：「${(el.textContent || '').trim().slice(0, 12)}」`);
+    });
+    cv.querySelectorAll('.wire').forEach(w => {
+      for (const k of ['from', 'to']) if (!document.getElementById(w.dataset[k])) out.push(`線の${k === 'from' ? '始点' : '終点'}が見つからない：#${w.dataset[k]}`);
+    });
+  }
   // 5) スライドからのはみ出し
   document.querySelectorAll('.slide *').forEach(el => {
     const cr = el.getBoundingClientRect();
@@ -239,11 +260,24 @@ with sync_playwright() as p:
     # CHROMIUM_PATH があればそのブラウザを使う（Playwright のブラウザが別の場所にある環境向け）
     exe = os.environ.get("CHROMIUM_PATH")
     browser = p.chromium.launch(**({"executable_path": exe} if exe else {}))
-    page = browser.new_page(viewport={"width": 1280, "height": 720}, device_scale_factor=2)
+    page = browser.new_page(viewport={"width": 2000, "height": 2000}, device_scale_factor=2)
+    failed = []  # 読み込めなかったアイコン・画像（名前の間違いなど）
+    page.on("response", lambda r: r.status >= 400 and failed.append(f"{r.status} {r.url}"))
+    page.on("requestfailed", lambda r: failed.append(f"failed {r.url}"))
     page.goto(src.as_uri(), wait_until="networkidle")
-    page.screenshot(path=sys.argv[2], clip={"x": 0, "y": 0, "width": 1280, "height": 720})
-    warnings = page.evaluate(CHECK_JS, [MIN_TEXT, MIN_FOOTER, MAX_GAP, MAX_NUM, MAX_CHARS, MIN_SLACK, MIN_FILL, MIN_CHARS])
+    page.evaluate("Promise.all([...document.images].map(i => i.decode().catch(() => {})))")
+    page.evaluate("document.fonts.ready.then(() => window.drawWires && drawWires())")  # 線は配置が決まってから描き直す
+    figure = page.locator(".canvas").count() > 0
+    if figure:
+        page.locator(".canvas").first.screenshot(path=sys.argv[2])
+    else:
+        page.set_viewport_size({"width": 1280, "height": 720})
+        page.evaluate("document.fonts.ready.then(() => window.drawWires && drawWires())")
+        page.screenshot(path=sys.argv[2], clip={"x": 0, "y": 0, "width": 1280, "height": 720})
+    warnings = page.evaluate(CHECK_JS, [MIN_TEXT_FIGURE if figure else MIN_TEXT, MIN_FOOTER, MAX_GAP, MAX_NUM, MAX_CHARS, MIN_SLACK, MIN_FILL, MIN_CHARS])
     browser.close()
 print(sys.argv[2])
 for w in warnings:
     print("WARN:", w)
+for f in sorted(set(failed)):
+    print("WARN: 読み込めない（アイコン名の間違いなど。https://lucide.dev/icons で確かめる）：", f)

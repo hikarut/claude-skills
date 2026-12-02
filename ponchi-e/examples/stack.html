@@ -1,0 +1,51 @@
+<!-- パターン: stack（立体の層の積み上げ ＋ 右に各層の説明のカード）
+     土台から上に積み上がる仕組みに使う。左の矢印で「上に行くほど価値が高い」ことを示し、立体の段は下ほど濃くする（.s1〜.s5）。
+     段の正面は番号・アイコン・名前だけ。説明は右のカードに分け、線（.wire）でつなぐ。主役の段（.s3）と同じ行のカードだけ .main にする -->
+<style>
+.stk { display: grid; grid-template-columns: 60px 480px 1fr; column-gap: 26px; height: 100%; align-items: start; }
+  .stk .rise { position: relative; align-self: stretch; }
+  .stk .rise .head { position: absolute; left: 0; top: 0; width: 40px; height: 36px; background: var(--tint-3); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .stk .rise .bar { position: absolute; left: 12px; width: 16px; background: var(--tint-3); }
+  .stk .rise .lab { position: absolute; left: 44px; top: 42px; writing-mode: vertical-rl; font-size: 17px; font-weight: 800; color: var(--main-dark); letter-spacing: .12em; }
+  .stk .front { gap: 18px; padding: 0 26px; }
+  .stk .front .num { font-size: 34px; width: 46px; opacity: .7; }
+  .stk .front .name { font-size: 22px; font-weight: 800; white-space: nowrap; }
+  .stk .desc { margin-top: var(--d); display: flex; flex-direction: column; justify-content: center; gap: 2px; background: var(--tint-2); }
+  .stk .desc .top { display: flex; align-items: baseline; gap: 16px; }
+  .stk .desc .card-h { font-size: 20px; color: var(--main-dark); }
+  .stk .desc .card-t { font-size: 16px; color: var(--sub); margin-top: 0; }
+  .stk .desc .ex { margin-left: auto; font-size: 16px; color: var(--sub); white-space: nowrap; }
+  .stk .desc.main { background: var(--main); }
+  .stk .desc.main .card-h, .stk .desc.main .card-t, .stk .desc.main .ex { color: #fff; }
+</style>
+<div class="slide">
+  <div class="header">
+    <div class="title">データ活用を支える5つの層</div>
+    <div class="key-message">AIや BI で成果を出すには、<span class="em">指標と意味の定義</span>を土台の上に積み上げることが欠かせない。</div>
+  </div>
+  <div class="content">
+    <div class="stk">
+      <div class="rise" style="margin-top:14px"><span class="head"></span><span class="bar" style="top:34px;bottom:58px"></span><span class="bar" style="bottom:40px;height:10px;opacity:0.8"></span><span class="bar" style="bottom:22px;height:10px;opacity:0.55"></span><span class="bar" style="bottom:4px;height:10px;opacity:0.3"></span><span class="lab">ビジネスの価値へ</span></div>
+      <div>
+      <div id="l0"><div class="solid s1 front" style="--d:14px;height:88px"><span class="num">05</span><span class="sep"></span><i class="icon " style="width:30px;height:30px;--i:url(https://unpkg.com/lucide-static@0.460.0/icons/chart-line.svg)"></i><span class="name">データ活用</span></div></div>
+      <div id="l1"><div class="solid s2 front" style="--d:14px;height:88px"><span class="num">04</span><span class="sep"></span><i class="icon " style="width:30px;height:30px;--i:url(https://unpkg.com/lucide-static@0.460.0/icons/waypoints.svg)"></i><span class="name">オントロジー</span></div></div>
+      <div id="l2"><div class="solid s3 front" style="--d:14px;height:88px"><span class="num">03</span><span class="sep"></span><i class="icon " style="width:30px;height:30px;--i:url(https://unpkg.com/lucide-static@0.460.0/icons/sigma.svg)"></i><span class="name">セマンティックレイヤー</span></div></div>
+      <div id="l3"><div class="solid s4 front" style="--d:14px;height:88px"><span class="num">02</span><span class="sep"></span><i class="icon " style="width:30px;height:30px;--i:url(https://unpkg.com/lucide-static@0.460.0/icons/tags.svg)"></i><span class="name">メタデータ</span></div></div>
+      <div id="l4"><div class="solid s5 front" style="--d:14px;height:88px"><span class="num">01</span><span class="sep"></span><i class="icon " style="width:30px;height:30px;--i:url(https://unpkg.com/lucide-static@0.460.0/icons/database.svg)"></i><span class="name">データ基盤</span></div></div>
+      </div>
+      <div style="padding-left:40px">
+      <div id="c0" class="card desc" style="--d:14px;height:88px;padding:14px 22px"><div class="top"><span class="card-h">データ活用</span><span class="ex">例：Tableau・社内チャット</span></div><div class="card-t">BI・AIエージェントで、現場が自分で判断する</div></div>
+      <div id="c1" class="card desc" style="--d:14px;height:88px;padding:14px 22px"><div class="top"><span class="card-h">オントロジー</span><span class="ex">例：ナレッジグラフ</span></div><div class="card-t">顧客・商品・店舗の概念と関係を定義し、AIも業務を理解</div></div>
+      <div id="c2" class="card desc main" style="--d:14px;height:88px;padding:14px 22px"><div class="top"><span class="card-h">セマンティックレイヤー</span><span class="ex">例：dbt・LookML</span></div><div class="card-t">売上・粗利など指標の定義を一元化し、どこでも同じ数字に</div></div>
+      <div id="c3" class="card desc" style="--d:14px;height:88px;padding:14px 22px"><div class="top"><span class="card-h">メタデータ</span><span class="ex">例：データカタログ</span></div><div class="card-t">項目の意味・出どころ・品質を記録した「データの説明書」</div></div>
+      <div id="c4" class="card desc" style="--d:14px;height:88px;padding:14px 22px"><div class="top"><span class="card-h">データ基盤</span><span class="ex">例：BigQuery・Snowflake</span></div><div class="card-t">POS・基幹・Excelのデータを集めて、1か所にためる</div></div>
+      </div>
+    </div>
+    <i class="wire" data-from="l0" data-to="c0" data-from-at="0.569" data-to-at="match" data-shape="straight" data-head="none" data-dot="both" data-tone="light" data-dot-tone="light" data-gap="10"></i>
+    <i class="wire" data-from="l1" data-to="c1" data-from-at="0.569" data-to-at="match" data-shape="straight" data-head="none" data-dot="both" data-tone="light" data-dot-tone="light" data-gap="10"></i>
+    <i class="wire" data-from="l2" data-to="c2" data-from-at="0.569" data-to-at="match" data-shape="straight" data-head="none" data-dot="both" data-tone="main" data-dot-tone="main" data-gap="10"></i>
+    <i class="wire" data-from="l3" data-to="c3" data-from-at="0.569" data-to-at="match" data-shape="straight" data-head="none" data-dot="both" data-tone="light" data-dot-tone="light" data-gap="10"></i>
+    <i class="wire" data-from="l4" data-to="c4" data-from-at="0.569" data-to-at="match" data-shape="straight" data-head="none" data-dot="both" data-tone="light" data-dot-tone="light" data-gap="10"></i>
+  </div>
+  <div class="page-info">©2026 Hikaru Takahashi</div>
+</div>

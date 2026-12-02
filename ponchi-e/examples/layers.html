@@ -1,0 +1,51 @@
+<!-- パターン: layers（左に目的の柱、右に仕組みの層。線と丸で、どの目的がどの層に対応するかを示す）
+     右は上が利用者、下が基盤の順に帯（.tier）を積む。主役の層だけ .tier.main。太い矢印（data-w）で、仕組みが誰に届くかを示す -->
+<style>
+.lay { display: grid; grid-template-columns: 330px 1fr; gap: 64px; height: 100%; }
+  .lay .pillars { display: flex; flex-direction: column; justify-content: space-between; }
+  .lay .pl-h { border: 1.5px solid var(--tint-line); border-radius: var(--r-sm) var(--r-sm) 0 0; padding: 10px 18px; font-size: 22px; font-weight: 800; color: var(--main); text-align: center; }
+  .lay .pl-b { border: 1.5px solid var(--tint-line); border-top: none; border-radius: 0 0 var(--r-sm) var(--r-sm); padding: 10px 18px; font-size: 17px; line-height: 1.5; text-align: center; }
+  .lay .sys { display: flex; flex-direction: column; justify-content: space-between; }
+  .lay .tier .ph { font-size: 22px; }
+  .lay .ph .icon { width: 30px; height: 30px; }
+  .lay .tier .sub { font-size: 16px; }
+  .lay .tier.main .sub { color: rgba(255,255,255,.85); }
+  .lay .side { background: #fff; border-radius: var(--r-sm); padding: 10px 18px; font-weight: 700; font-size: 17px; min-width: 150px; text-align: center; }
+</style>
+<div class="slide">
+  <div class="header">
+    <div class="title">SQL Everyone が変える3つのこと</div>
+    <div class="key-message">AIメンターを中心にした仕組みで、<span class="em">学び・働き方・基盤</span>を同時に変える。</div>
+  </div>
+  <div class="content">
+    <div class="lay">
+      <div class="pillars"><div><div class="pl-h">学びを変える</div><div class="pl-b" id="lb0">誰でも30分で、実データの<br>分析を始められる</div></div><div><div class="pl-h">働き方を変える</div><div class="pl-b" id="lb1">現場の一人ひとりが自分で<br>データを取り出して判断する</div></div><div><div class="pl-h">基盤を変える</div><div class="pl-b" id="lb2">学習ログから、一人ひとりに<br>合った演習を届ける</div></div></div>
+      <div class="sys">
+        <div style="position:relative;height:64px;display:flex;justify-content:center;align-items:flex-start">
+          <div id="user" class="ph"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg)"></i>受講者<small>非エンジニアの社会人</small></div>
+        </div>
+        <div id="mentor" class="tier main"><div class="ph"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/bot.svg)"></i>AIメンター</div><span class="sub">つまずきを検知して、ヒントと解説を返す</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0 4%">
+          <div id="c1" class="chip round"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/user.svg)"></i>個人会員</div>
+          <div id="c2" class="chip round"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/building-2.svg)"></i>法人研修チーム</div>
+        </div>
+        <div id="cur" class="tier" style="justify-content:space-between;padding:14px 22px">
+          <div class="side">職種別コース</div>
+          <div style="text-align:center"><div class="ph" style="justify-content:center"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/book-open-check.svg)"></i>実践カリキュラム</div><div class="sub">業務データを使った120の演習と、<br>現役アナリストのレビュー</div></div>
+          <div class="side">業界別データ</div>
+        </div>
+        <div id="pf" class="tier col" style="padding:14px 22px">
+          <div class="ph"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/server.svg)"></i>学習プラットフォーム</div>
+          <div class="items" style="width:100%"><span>ブラウザでSQL実行</span><span>学習ログ分析</span><span>演習データセット</span><span>修了証</span></div>
+        </div>
+      </div>
+    </div>
+    <i class="wire" data-from="mentor" data-from-side="t" data-to="user" data-to-side="b" data-shape="straight" data-w="10" data-tone="light"></i>
+    <i class="wire" data-from="mentor" data-from-side="b" data-from-at="0.36" data-to="c1" data-to-side="t" data-to-at="0.75" data-shape="straight" data-w="7" data-tone="light"></i>
+    <i class="wire" data-from="mentor" data-from-side="b" data-from-at="0.64" data-to="c2" data-to-side="t" data-to-at="0.25" data-shape="straight" data-w="7" data-tone="light"></i>
+    <i class="wire" data-from="lb0" data-to="mentor" data-head="none" data-dot="end" data-gap="0"></i>
+    <i class="wire" data-from="lb1" data-to="cur" data-head="none" data-dot="end" data-gap="0"></i>
+    <i class="wire" data-from="lb2" data-to="pf" data-head="none" data-dot="end" data-gap="0"></i>
+  </div>
+  <div class="page-info">©2026 Hikaru Takahashi</div>
+</div>

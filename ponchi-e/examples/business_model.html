@@ -1,0 +1,37 @@
+<!-- パターン: business_model（中央にサービス、左右に関係者。お金とサービスの流れを、ラベル付きの線で示す）
+     お金はメインカラー、サービス・価値はグレーの線にし、左下に凡例を置く。行きと帰りの線は data-*-at で上下にずらし、match で水平にそろえる -->
+<style>
+.bm { display: grid; grid-template-columns: 290px 1fr 290px; gap: 160px; height: 100%; align-items: center; }
+  .bm .actors { display: flex; flex-direction: column; gap: 130px; }
+  .bm .actor { display: flex; align-items: center; gap: 14px; border: 1.5px solid var(--tint-line); padding: 14px 18px; }
+  .bm .actor .card-h { font-size: 20px; }
+  .bm .actor .card-t { font-size: 16px; color: var(--sub); margin-top: 0; }
+  .bm .hub-card { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 22px 18px; }
+  .bm .hub-card .badge { background: rgba(255,255,255,.18); }
+  .bm .hub-card .badge .icon { background: #fff; }
+  .bm .feat { width: 100%; background: rgba(255,255,255,.16); border-radius: var(--r-sm); padding: 4px; font-weight: 700; font-size: 16px; }
+  .bm-legend { position: absolute; left: 0; bottom: 0; display: flex; gap: 28px; font-size: 16px; color: var(--sub); }
+  .bm-legend span { display: flex; align-items: center; gap: 8px; }
+  .bm-legend i { width: 28px; height: 3px; }
+</style>
+<div class="slide">
+  <div class="header">
+    <div class="title">SQL Everyone のビジネスモデル</div>
+    <div class="key-message">個人と法人からの<span class="em">2つの収益</span>を、講師への分配と人材紹介の手数料につなげて回す。</div>
+  </div>
+  <div class="content">
+    <div class="bm">
+      <div class="actors"><div id="n1" class="card actor"><span class="badge" style="--s:52px"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/user.svg)"></i></span><div><div class="card-h">個人の学習者</div><div class="card-t">非エンジニアの社会人</div><div class="card-t" style="color:var(--main-dark);font-weight:700">有料会員 900人</div></div></div><div id="n2" class="card actor"><span class="badge" style="--s:52px"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/building-2.svg)"></i></span><div><div class="card-h">法人（研修担当）</div><div class="card-t">DX人材を育てたい企業</div><div class="card-t" style="color:var(--main-dark);font-weight:700">導入 12社</div></div></div></div>
+      <div id="hub" class="card main hub-card">
+        <span class="badge" style="--s:64px"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/database.svg)"></i></span>
+        <div class="card-h" style="font-size:26px;line-height:1.2">SQL<br>Everyone</div>
+        <div style="font-size:16px;opacity:.85">ブラウザで学ぶ実践SQL</div>
+        <div class="feat">演習 120問</div><div class="feat">AIレビュー</div><div class="feat">修了証</div><div class="feat">受講管理</div>
+      </div>
+      <div class="actors"><div id="n3" class="card actor"><span class="badge" style="--s:52px"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/pen-tool.svg)"></i></span><div><div class="card-h">講師・制作者</div><div class="card-t">現役データアナリスト</div><div class="card-t" style="color:var(--main-dark);font-weight:700">登録 30名</div></div></div><div id="n4" class="card actor"><span class="badge" style="--s:52px"><i class="icon " style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/briefcase.svg)"></i></span><div><div class="card-h">採用企業</div><div class="card-t">データ人材を探す企業</div><div class="card-t" style="color:var(--main-dark);font-weight:700">提携 8社</div></div></div></div>
+    </div>
+    <div class="bm-legend"><span><i style="background:var(--main)"></i>お金</span><span><i style="background:var(--wire)"></i>サービス・価値</span></div>
+    <i class="wire" data-from="n1" data-to="hub" data-from-side="r" data-to-side="l" data-from-at="0.32" data-to-at="match" data-shape="straight" data-tone="main" data-label="月額 1,980円" data-label-side="above"></i><i class="wire" data-from="hub" data-to="n1" data-from-side="l" data-to-side="r" data-to-at="0.68" data-from-at="match" data-shape="straight" data-tone="sub" data-label="演習・AIレビュー" data-label-side="below"></i><i class="wire" data-from="n2" data-to="hub" data-from-side="r" data-to-side="l" data-from-at="0.32" data-to-at="match" data-shape="straight" data-tone="main" data-label="研修費 3万円/人" data-label-side="above"></i><i class="wire" data-from="hub" data-to="n2" data-from-side="l" data-to-side="r" data-to-at="0.68" data-from-at="match" data-shape="straight" data-tone="sub" data-label="受講管理・レポート" data-label-side="below"></i><i class="wire" data-from="n3" data-to="hub" data-from-side="l" data-to-side="r" data-from-at="0.32" data-to-at="match" data-shape="straight" data-tone="sub" data-label="教材・問題" data-label-side="above"></i><i class="wire" data-from="hub" data-to="n3" data-from-side="r" data-to-side="l" data-to-at="0.68" data-from-at="match" data-shape="straight" data-tone="main" data-label="収益分配 30%" data-label-side="below"></i><i class="wire" data-from="hub" data-to="n4" data-from-side="r" data-to-side="l" data-to-at="0.32" data-from-at="match" data-shape="straight" data-tone="sub" data-label="スキル証明つき人材" data-label-side="above"></i><i class="wire" data-from="n4" data-to="hub" data-from-side="l" data-to-side="r" data-from-at="0.68" data-to-at="match" data-shape="straight" data-tone="main" data-label="紹介手数料" data-label-side="below"></i>
+  </div>
+  <div class="page-info">©2026 Hikaru Takahashi</div>
+</div>

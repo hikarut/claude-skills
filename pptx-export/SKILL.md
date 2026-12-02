@@ -25,6 +25,11 @@ python3 ~/.claude/skills/pptx-export/scripts/measure.py slide_01.html slide_02.h
 ```
 - `<作業フォルダ>/spec.json`（スライドの定義の下書き）と `assets/`（アイコン・イラストを透明の背景で書き出した PNG）ができる。HTML 1つがスライド1枚になる。
 - 背景も枠もないレイアウト用の入れ物は出さない。文字はブラウザで実際に折り返された位置で改行してある。
+- 次のものは、編集できる図形として自動で読み取る。
+  - ponchi-e のつなぐ線（`.wire`）：折れ線・矢印の向き・端の丸・ラベル（色も）
+  - 塗りのある疑似要素：立体（`.solid`）の上面・右側面など。斜めの形は多角形（`poly`）になる
+  - `clip-path` で切り抜いた三角などの形
+  - 半透明の色：下の面の色と混ぜた色
 - `todo` が出たスライドは、疑似要素（`::before` / `::after`）で描いた矢印などが読み取れていない。`todo` の位置を元の画像で確認し、`line`（矢印付き）や `triangle` を足してから `todo` を消す。
 - 下書きを、下の「編集しやすくする」に沿って見直してから書き出す。
 
@@ -73,7 +78,7 @@ python3 ~/.claude/skills/pptx-export/scripts/measure.py slide_01.html slide_02.h
 }
 ```
 - **共通**：`x` `y` `w` `h`（px）、`name`（任意）。
-- **box**（図形）：`shape` は `rect` / `round`（角丸。`r` に半径 px）/ `ellipse` / `pentagon`（右がとがった矢羽根）/ `chevron`（左に切り欠きのある矢羽根）/ `triangle`。`tip` は矢羽根の先の長さ（px）、`rot` は回転（度）。`fill`（塗り。省略で塗りなし）、`line`（枠線の色）・`lw`（枠線の太さ px）・`dash`（点線）。文字を入れる場合は下の文字の項目も書く。
+- **box**（図形）：`shape` は `rect` / `round`（角丸。`r` に半径 px）/ `ellipse` / `pentagon`（右がとがった矢羽根）/ `chevron`（左に切り欠きのある矢羽根）/ `triangle` / `poly`（多角形。`x` `y` `w` `h` の代わりに頂点の座標 `pts` を書く。立体の上面・側面など）。`tip` は矢羽根の先の長さ（px）、`rot` は回転（度）。`fill`（塗り。省略で塗りなし）、`line`（枠線の色）・`lw`（枠線の太さ px）・`dash`（点線）。文字を入れる場合は下の文字の項目も書く。
 - **text**（文字ボックス）：塗りも枠もない文字。
 - **文字の項目**（box・text 共通）：
   - `text`（`\n` で段落を分ける）か `paras`（段落の配列。段落は run の配列で、run は `t` 文字、`s` 大きさ px、`w` 太さ（400 標準・700 太字・800 極太）、`c` 色）
