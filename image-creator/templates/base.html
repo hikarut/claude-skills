@@ -94,6 +94,23 @@
   .box.main { background: var(--main); color: #fff; }
   .box.gray { background: var(--gray-bg); }
 
+  /* ───── 立体（.solid）：正面＋上面＋右側面で、奥行きのある箱にする ─────
+     <div class="solid s3">…正面の中身…</div>
+     --d で奥行き（既定 24px）。上面と右側面のぶん、上と右に --d の余白を自動で取る。
+     濃さは .s1（淡）〜 .s5（濃）。.s3 がテーマカラーそのもの。--c で任意の色（変数で書く）も指定できる。
+     縦に積むと層の積み上げ、高さを変えて横に並べると階段や立体の棒グラフになる */
+  .solid { --d: 24px; --c: var(--main); --c-fg: #fff; position: relative; background: var(--c); color: var(--c-fg); margin: var(--d) var(--d) 0 0; display: flex; align-items: center; }
+  .solid::before, .solid::after { content: ""; position: absolute; pointer-events: none; }
+  .solid::before { left: 0; bottom: 100%; width: calc(100% + var(--d)); height: var(--d); background: color-mix(in srgb, var(--c) 62%, #fff); clip-path: polygon(var(--d) 0, 100% 0, calc(100% - var(--d)) 100%, 0 100%); }  /* 上面 */
+  .solid::after { left: 100%; top: calc(var(--d) * -1); width: var(--d); height: 100%; background: color-mix(in srgb, var(--c) 70%, #000); clip-path: polygon(0 var(--d), 100% 0, 100% calc(100% - var(--d)), 0 100%); }  /* 右側面 */
+  .solid.s1 { --c: var(--tint-5); --c-fg: var(--main-dark); }
+  .solid.s2 { --c: color-mix(in srgb, var(--main) 72%, #fff); }
+  .solid.s3 { --c: var(--main); }
+  .solid.s4 { --c: color-mix(in srgb, var(--main) 78%, #000); }
+  .solid.s5 { --c: color-mix(in srgb, var(--main) 55%, #0c0a20); }
+  .solid.gray { --c: var(--gray); --c-fg: var(--ink); }
+  .solid > .sep { align-self: stretch; width: 2px; margin: 14px 0; background: currentColor; opacity: .3; flex: none; }  /* 正面の中の縦の区切り */
+
   /* ───── アイコン（Lucide）：文字の色を引き継ぐ ─────
      <i class="icon" style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/users.svg)"></i>  --s で大きさ */
   .icon { --s: 28px; display: inline-block; width: var(--s); height: var(--s); background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; flex: none; }
@@ -120,7 +137,7 @@
        data-tone  : sub（グレー・既定） main（テーマカラー） light（淡色） fg（文字色。濃い背景で白）
        data-w     : 線の太さ（既定 2。8 以上にすると太い矢印になる）
        data-head  : end（既定） start both none
-       data-dot   : start end both（端に丸）
+       data-dot   : start end both（端に丸）。丸の色は data-dot-tone（既定 fg。line と同じ書き方）
        data-gap   : 要素から離す距離（既定 4）
        data-label : 線の中ほどに添える文字（data-label-side="below" で下に） */
   .wire { display: none; }
@@ -195,8 +212,9 @@ function drawWires() {
       if (head === 'end' || head === 'both') tri(p2, dirEnd);
       if (head === 'start' || head === 'both') tri(p1, dirStart);
       const dot = d.dot || '';
-      if (dot === 'start' || dot === 'both') el('circle', { cx: p1[0], cy: p1[1], r: Math.max(6, sw * 3), style: `fill:${tones.fg}` });
-      if (dot === 'end' || dot === 'both') el('circle', { cx: p2[0], cy: p2[1], r: Math.max(6, sw * 3), style: `fill:${tones.fg}` });
+      const dotColor = tones[d.dotTone] || tones.fg;
+      if (dot === 'start' || dot === 'both') el('circle', { cx: p1[0], cy: p1[1], r: Math.max(6, sw * 3), style: `fill:${dotColor}` });
+      if (dot === 'end' || dot === 'both') el('circle', { cx: p2[0], cy: p2[1], r: Math.max(6, sw * 3), style: `fill:${dotColor}` });
       if (d.label) {
         // 一番長い区間の中ほどに置く
         let seg = [p1, p2];
