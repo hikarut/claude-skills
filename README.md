@@ -7,7 +7,6 @@ Claude Code で使う自作スキル集。
 | スキル | 概要 |
 |---|---|
 | [ponchi-e](ponchi-e/SKILL.md) | 戦略コンサルが作成したような洗練されたポンチ絵を 16:9 の画像（PNG）で作成する。立体の層やつなぐ線も使え、スライドに貼る図だけも作れる |
-| [image-creator](image-creator/SKILL.md) | スライドの一部に貼る図（グラフ・構成図・イラスト）を、内容に合ったサイズの PNG で作る。色はテーマカラー1色で、あとから変えられる |
 | [biz-research](biz-research/SKILL.md) | 企業・業界のビジネスモデル図、組織図（企業のみ）、KPIツリー、直近のニュースを調べ、ポンチ絵と HTML レポートにまとめる |
 | [pptx-export](pptx-export/SKILL.md) | スライドの画像を、見た目に忠実で編集しやすいパワポ（.pptx）に作り直す（Mac では Keynote も可） |
 | [x-post](x-post/SKILL.md) | テーマの参考記事（または貼った URL の記事）を読み、過去の投稿と同じ言い回しで X の投稿文を作る（280ウェイト以内） |
@@ -17,7 +16,6 @@ Claude Code で使う自作スキル集。
 ```bash
 git clone git@github.com:hikarut/claude-skills.git ~/github/claude-skills
 ln -s ~/github/claude-skills/ponchi-e ~/.claude/skills/ponchi-e
-ln -s ~/github/claude-skills/image-creator ~/.claude/skills/image-creator
 ln -s ~/github/claude-skills/biz-research ~/.claude/skills/biz-research
 ln -s ~/github/claude-skills/x-post ~/.claude/skills/x-post
 ln -s ~/github/claude-skills/pptx-export ~/.claude/skills/pptx-export
@@ -85,50 +83,6 @@ ponchi-e/
 ### メインカラーの変え方
 - **依頼ごとに変える**：「メインカラーは #0a7d5a で」のように頼む。出力先にコピーされた `theme.css` だけが書き換わり、スキル本体はそのまま
 - **既定の色を変える**：`ponchi-e/theme.css` の `--main` を書き換える。淡い面や強調用の濃い色は、メインカラーから自動で作られる
-
-# image-creator
-
-スライドの一部に貼る1枚の図を、PNG 画像で作るスキル。単純なグラフ・図形・イラストから、要素・階層・関係を1枚で見せる構成図（全体像・ビジネスモデル・施策の体系・業務の流れなど）まで、コンサルの資料にそのまま入る図を目指す。スライドのタイトルやキーメッセージは入れない（スライド全体を作るときは ponchi-e を使う）。
-
-「〇〇を図にして」「スライドに貼る画像を作って」と頼むか、`/image-creator` で呼び出す。
-
-### 特徴
-- **決まった型に当てはめない**：要素の関係から骨格（層の対応・積み上げ・ビジネスモデル図・ハブ＆スポーク・工程の列・ビフォー→アフター・ロジックツリー・マトリクス・グラフ＋注釈など）を選び、組み合わせて組む。24種の図解・グラフは参考で、そのどれかにする必要はない
-- **部品を組み合わせる**：帯・カード・ノード・区切り線つきの並び・立体の箱（層の積み上げ・階段）・[Lucide](https://lucide.dev/icons) のアイコン・グラフ（SVG）・[unDraw](https://undraw.co/illustrations) のイラストを使う。要素どうしをつなぐ線は、要素の位置から自動で描く（配置を変えても追従する）
-- **サイズは内容と貼る場所に合わせる**：1280×720 のスライドに実寸で貼る大きさで作る（横長 1200×560、横帯 1200×300、16:9 の 800×450、正方形 560×560 など。自由な比率も可）。書き出しは2倍の解像度
-- **テーマカラー1色**（既定は `#3b5af4`）とその濃淡、グレー・白だけで描く。主役の要素だけを塗り、それ以外は淡色・白・グレーにして強弱をつける。文字を意味なく丸で囲まず、文字の羅列にしない（形で見せ、説明は横のカードに分ける）
-- **濃い背景モード**：地をテーマカラーの濃色に切り替えられる（`--dark`）。背景の透明化もできる（`--transparent`）
-- **書き出し時の自動チェック**：小さい文字（14px 未満）、文字の重なり、はみ出し、図のまわりの大きな空き、色を直接書いた SVG、線の相手が見つからない、アイコン・画像の読み込みの失敗を警告する
-
-### ファイル構成
-```
-image-creator/
-├── SKILL.md              # 手順・構成図の組み立て方・デザインのルール・部品・サイズ
-├── theme.css             # テーマカラーの指定（ここだけ変えれば色が変わる）
-├── templates/base.html   # キャンバスと部品の CSS、つなぐ線を描く仕組み
-├── examples/             # 構成図のお手本（HTML と完成画像）
-│   ├── layers.*          #   目的の柱と仕組みの層の対応（layers_dark.png は濃い背景モード）
-│   ├── business_model.*  #   ビジネスモデル図
-│   └── stack_3d.*        #   立体の層の積み上げと説明のカード
-├── references/           # 図解・グラフ24種（向いている内容・描き方と、見本の画像・元の SVG）
-│   ├── charts.md
-│   └── charts_1〜3.*
-├── assets/il_*.svg       # unDraw に接続できないときの予備のイラスト
-└── scripts/
-    ├── render.py         # HTML の図を PNG に書き出し、仕上がりをチェックする
-    └── undraw.py         # unDraw イラストの検索・取得
-```
-
-### 必要な環境
-- Python 3 と Playwright（Chromium）
-- curl（unDraw からのイラスト取得に使用）
-- インターネット接続（Lucide のアイコンを CDN から読み込む）
-- 日本語フォント：ヒラギノ角ゴシック（macOS 標準）
-
-### テーマカラーの変え方
-- **依頼ごとに変える**：「テーマカラーは #12a37f で」のように頼む。出力先にコピーされた `theme.css` だけが書き換わり、スキル本体はそのまま
-- **HTML を変えずに試す**：`render.py figure.html figure.png --color "#12a37f"`
-- **既定の色を変える**：`image-creator/theme.css` の `--main` を書き換える。淡い色・濃い色、線、イラストの色もテーマカラーから自動で作られる
 
 # biz-research
 
