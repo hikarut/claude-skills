@@ -176,6 +176,17 @@ CHECK_JS = """
       }
   });
   if (dbl.size) out.push(`二重枠：パネルの中で文章だけを枠で囲んでいる「${[...dbl].slice(0, 3).join('」「')}」 → 枠を外し、太字の見出しと余白で区切る`);
+  // 左右に並ぶ区域を両方とも面で囲み、さらに中をカードで小分けにしている（枠だらけ）
+  {
+    const hasBg = el => { const c = getComputedStyle(el).backgroundColor; return c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent'; };
+    const areas = [...document.querySelectorAll('.content *')].filter(el => {
+      const q = el.getBoundingClientRect();
+      return hasBg(el) && q.height > 300 && q.width > 300 && !el.parentElement.closest('.soft, .soft-gray, .panel, .card');
+    });
+    const sideBySide = areas.some(a => areas.some(b => a !== b && Math.abs(a.getBoundingClientRect().top - b.getBoundingClientRect().top) < 40));
+    const carded = areas.some(a => [...a.querySelectorAll('*')].filter(c => isBox(c) && c.getBoundingClientRect().height > 100).length >= 2);
+    if (sideBySide && carded) out.push('左右の区域を両方とも面で囲み、さらに中をカードで小分けにしている → 面を外して縦の点線で区切り、項目はアイコン＋見出し＋数字を余白で並べる（examples/findings.html）');
+  }
   // 縦線のアクセント（左だけの枠線）
   const bars = new Set();
   document.querySelectorAll('.content *').forEach(el => {
@@ -207,7 +218,7 @@ CHECK_JS = """
     const units = {};
     for (const m of c2.innerText.matchAll(/\\d[\\d,.]*\\s*(?:万|億)?\\s*(名|人|%|％|件|社|円|倍|時間|pt)/g)) units[m[1]] = (units[m[1]] || 0) + 1;
     const [unit, n] = Object.entries(units).sort((a, b) => b[1] - a[1])[0] || ['', 0];
-    const charts = [...c2.querySelectorAll('svg, .person')].filter(e => { const q = e.getBoundingClientRect(); return e.classList.contains('person') || (q.width >= 80 && q.height >= 60); });
+    const charts = [...c2.querySelectorAll('svg, .person, .chart')].filter(e => { const q = e.getBoundingClientRect(); return e.classList.contains('person') || (q.width >= 80 && q.height >= 60); });
     if (n >= 4 && !charts.length)
       out.push(`「${unit}」の数字が${n}個あるのにグラフ・図解がない → SKILL.md の「数字の見せ方」から図を選び、references/charts_*.html の <svg> を使う（人数なら人型 .person）`);
   }

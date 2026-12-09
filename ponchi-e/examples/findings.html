@@ -1,0 +1,55 @@
+<!-- パターン: findings（調査結果：左に絞り込みのファネル、右に発見を2〜3つ）
+     左右の区域は色の面で囲まず、間を縦の点線で区切る。右の発見も白いカードで囲まず、
+     「アイコンの丸 → ①番号付きの見出し → 大きな数字または比較の棒」を余白で区切って並べる。
+     図の下の段落は、キーメッセージにつながるもの1つだけ（業種別の内訳など、主張と関係の薄い事実は載せない）。
+     ファネルの最終段と、その段の見出しだけをメインカラーにする -->
+<style>
+  .fd { display: grid; grid-template-columns: 1.08fr 2px 1fr; column-gap: 40px; height: 100%; }
+  .fd .sep { border-left: 2px dashed var(--line); margin: 0 0 6px; }
+  .fd .l { display: flex; flex-direction: column; }
+  .fd .l .ph { margin-bottom: 12px; }
+  .fd .fstep { display: grid; grid-template-columns: 230px 1fr; align-items: center; column-gap: 24px; height: 84px; }
+  .fd .fstep .fbar { justify-self: center; height: 72px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; }
+  .fd .fstep .fbar .num { font-size: 40px; }
+  .fd .fstep b { display: block; font-size: 22px; font-weight: 800; line-height: 1.3; }
+  .fd .fstep > div > span { font-size: 17px; color: var(--sub); }
+  .fd .after { margin-top: auto; font-size: 18px; line-height: 1.6; }
+  .fd .r { display: flex; flex-direction: column; justify-content: space-between; padding: 4px 0 6px; }
+  .fd .item { display: grid; grid-template-columns: 96px 1fr; column-gap: 28px; align-items: center; }
+  .fd .item h4 { font-size: 28px; font-weight: 800; line-height: 1.3; }
+  .fd .item .sub { font-size: 18px; color: var(--sub); }
+  .fd .big { display: flex; align-items: baseline; gap: 12px; font-size: 22px; line-height: 1.4; }
+  .fd .big .num { font-size: 60px; }
+  .fd .cmp { display: grid; grid-template-columns: 230px 1fr; row-gap: 12px; align-items: center; margin-top: 10px; font-size: 20px; }
+  .fd .cmp .b { height: 34px; border-radius: 4px; background: var(--gray); display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 22px; font-weight: 800; }
+  .fd .cmp .b.on { background: var(--main); color: #fff; }
+</style>
+<div class="slide">
+  <div class="header">
+    <div class="title">AIエージェントの「統制連鎖」</div>
+    <div class="key-message">問題はほぼ全組織で起きており、差がつくのは<span class="em">気づく・止める・戻す</span>を揃えて被害を防げるかどうか。</div>
+  </div>
+  <div class="content">
+    <div class="fd">
+      <div class="l">
+        <div class="ph"><i class="icon" style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/shield-check.svg)"></i>統制連鎖の3条件を満たす組織の割合</div>
+        <div class="fstep chart"><span class="fbar" style="width:100%;background:var(--tint-3)"><span class="num">100<small>%</small></span></span><div><b>AIエージェント利用組織</b><span>25か国・17業種の上級幹部1,754人</span></div></div>
+        <div class="fstep chart"><span class="fbar" style="width:82%;background:var(--tint-4)"><span class="num">26<small>%</small></span></span><div><b>①常時監視・監査ログ</b><span>ほぼ全エージェントの操作を記録できる</span></div></div>
+        <div class="fstep chart"><span class="fbar" style="width:62%;background:var(--tint-5)"><span class="num">11<small>%</small></span></span><div><b>②被害が出る前に検出</b><span>金銭・業務への影響の前に暴走に気づく</span></div></div>
+        <div class="fstep chart"><span class="fbar" style="width:42%;background:var(--main);color:#fff"><span class="num">6<small>%</small></span></span><div><b style="color:var(--main)">③停止して巻き戻す手順</b><span>3つすべてが揃うのは105人</span></div></div>
+        <div class="after"><b>起きた後の差</b>：誤った行為をすべて効力前に阻止できた割合は、<br>満たす組織 <b style="color:var(--main)">77%</b>、満たさない組織 <b>62%</b>。<br>問題の発生頻度そのものは変わらない。</div>
+      </div>
+      <div class="sep"></div>
+      <div class="r">
+        <div class="item"><span class="badge" style="--s:96px"><i class="icon" style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/triangle-alert.svg)"></i></span>
+          <div><h4>①問題は起きる前提</h4><div class="big"><span class="num">99<small>%</small></span><span>が過去12か月に<br>問題・ニアミスを経験</span></div></div></div>
+        <div class="item"><span class="badge" style="--s:96px"><i class="icon" style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/eye-off.svg)"></i></span>
+          <div><h4>②止められても、気づけない</h4><div class="cmp chart"><span>即座に停止できる</span><span class="b" style="width:65%">65%</span><span>被害前の検出手段なし</span><span class="b on" style="width:44%">44%</span></div></div></div>
+        <div class="item"><span class="badge" style="--s:96px"><i class="icon" style="--i:url(https://unpkg.com/lucide-static@0.460.0/icons/trending-up.svg)"></i></span>
+          <div><h4>③揃えた組織ほど成果が出る</h4><div class="sub">時間・コスト削減を価値の上位に挙げた割合</div><div class="cmp chart"><span>3条件を満たす</span><span class="b on" style="width:64%">64%</span><span>満たさない</span><span class="b" style="width:39%">39%</span></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="source">出所：EY「Trust in Agentic AI」調査（2026年12月4日公表、Oxford Economicsと共同・自己申告ベース）をもとに作成</div>
+  <div class="page-info">©2026 Hikaru Takahashi</div>
+</div>
