@@ -176,7 +176,7 @@ CHECK_JS = """
       return bg || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle === 'solid');
     };
     const frames = [...document.querySelectorAll('.content *')].filter(frame);
-    const inner = frames.filter(e => frames.some(a => {
+    const inner = frames.filter(e => !e.querySelector('img') && frames.some(a => {  // イラストを入れた枠は図の一部として除く
       if (a === e || !a.contains(e)) return false;
       const r = e.getBoundingClientRect(), ra = a.getBoundingClientRect();
       return !(r.width >= ra.width - 2 && Math.abs(r.top - ra.top) < 2);  // 見出し帯は除く
