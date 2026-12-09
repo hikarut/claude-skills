@@ -141,6 +141,15 @@ CHECK_JS = """
     if (!pics.length) out.push('絵がない → 主な要素に、その要素を表すイラストかアイコン（.badge）を添える');
     const ill = [...content0.querySelectorAll('img')].filter(i => i.getBoundingClientRect().height >= 80).length;
     if (ill > 3) out.push(`イラストが多い（${ill}点）→ 1〜3点にし、要素と対応しない飾りのイラストは外す`);
+    // アイコンを色の丸で囲んでいる（.circle 以外）
+    const ringed = [...content0.querySelectorAll('.icon')].filter(ic => {
+      const p = ic.parentElement;
+      if (!p || p.matches('.circle') || p.children.length !== 1) return false;
+      const cs = getComputedStyle(p);
+      const bg = cs.backgroundColor;
+      return parseFloat(cs.borderTopLeftRadius) >= p.getBoundingClientRect().width / 2 - 1 && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent';
+    }).length;
+    if (ringed) out.push(`アイコンを色の丸で囲んでいる（${ringed}個）→ 丸をなくしてアイコンだけを大きく置く。強調はアイコンの色（.main）で。丸に意味があるときだけ .circle`);
   }
   // 2g) パネルの見出し（.panel > .pill）が小さい
   document.querySelectorAll('.panel > .pill').forEach(pl => {

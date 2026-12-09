@@ -148,13 +148,15 @@
   .icon { display: inline-block; width: 30px; height: 30px; background: #555; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; flex: none; }
   .icon.main { background: var(--main); }
   .icon.w { background: #fff; }
-  /* アイコンの絵：淡色の円にアイコンを入れる。--s で大きさ（56〜96px）。主役だけ .main */
-  .badge { --s: 72px; width: var(--s); height: var(--s); border-radius: 50%; background: var(--tint-3); display: inline-flex; align-items: center; justify-content: center; flex: none; }
-  .badge .icon { width: calc(var(--s) * 0.48); height: calc(var(--s) * 0.48); background: #444; }
-  .badge.main { background: var(--main); }
-  .badge.main .icon { background: #fff; }
-  .badge.gray { background: var(--gray-bg); }   /* 白い面の上で使う */
-  .badge.white { background: #fff; }            /* グレーの面（.soft-gray）の上で使う */
+  /* アイコンの絵：アイコンを丸で囲まず、そのまま大きく置く。--s で大きさ（40〜96px）。強調する1か所だけ .main（アイコンをメインカラーに）
+     .circle は丸に意味があるとき（ハブの中心など）だけ使う。飾りで丸に入れない */
+  .badge { --s: 72px; width: var(--s); height: var(--s); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .badge .icon { width: calc(var(--s) * 0.68); height: calc(var(--s) * 0.68); background: #333; }
+  .badge.main .icon { background: var(--main); }
+  .badge.circle { border-radius: 50%; background: var(--tint-3); }
+  .badge.circle .icon { width: calc(var(--s) * 0.48); height: calc(var(--s) * 0.48); }
+  .badge.circle.main { background: var(--main); }
+  .badge.circle.main .icon { background: #fff; }
 
   /* ───── 立体（.solid）：正面＋上面＋右側面で、奥行きのある箱にする（使い方は references/parts.md）─────
      <div class="solid s3">…正面の中身…</div>  --d で奥行き（既定 24px）。上と右に --d の余白を自動で取る。
