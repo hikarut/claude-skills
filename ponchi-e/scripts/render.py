@@ -21,6 +21,7 @@ After rendering, it checks the slide and prints warnings:
   - sparse cards (content fills less than half of the card height)
   - panel headings (.panel > .pill) smaller than 20px
   - a key message that does not end with 「。」
+  - frames inside frames (cards in panels, boxes in cards),
   - accent vertical bars beside text, boxes nested three deep, text-only boxes inside panels (double frames), and more than two pills
   - any text larger than 72px, even outside .num
   - four or more numbers with the same unit but no chart (<svg>) or pictogram (.person)
@@ -163,19 +164,25 @@ CHECK_JS = """
     if (depth >= 2) nested.add(el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 12));
   });
   if (nested.size) out.push(`箱が3段に入れ子になっている：「${[...nested].slice(0, 3).join('」「')}」 → 内側の箱を外し、太字・記号・余白で見せる`);
-  // 二重枠：面・カードの中に、文章だけを入れた枠がある
-  const dbl = new Set();
-  document.querySelectorAll('.content *').forEach(el => {
-    if (!isBox(el) || el.matches('.pill, .chip, .outcome') || el.querySelector('img, svg, .badge, .num, .person, .icon')) return;
-    if (el.textContent.replace(/\\s/g, '').length < 10 || el.getBoundingClientRect().height < 50) return;
-    for (let a = el.parentElement; a && !a.classList.contains('content'); a = a.parentElement)
-      if (isBox(a) && parseFloat(getComputedStyle(a).borderTopLeftRadius) >= 12) {
-        const r = el.getBoundingClientRect(), ra = a.getBoundingClientRect();
-        if (r.width >= ra.width - 2 && Math.abs(r.top - ra.top) < 2) break;  // 列・パネルの見出し帯は除く
-        dbl.add(el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 12)); break;
-      }
-  });
-  if (dbl.size) out.push(`二重枠：パネルの中で文章だけを枠で囲んでいる「${[...dbl].slice(0, 3).join('」「')}」 → 枠を外し、太字の見出しと余白で区切る`);
+  // 枠の中の枠：面・カードの中に、さらに面・カード・箱がある（列やパネルの見出し帯、図の部品は除く）
+  {
+    const fig = '.badge, .hub, .node, .ring, .person, .icon, .chart, .chart *, svg, svg *, img, .pill, .chip, .solid, .solid *, .chev, .span, .span *, .link, .link *, .down-tri';
+    const frame = el => {
+      if (el.matches(fig)) return false;
+      const cs = getComputedStyle(el), q = el.getBoundingClientRect();
+      if (q.height < 50 || q.width < 80) return false;
+      if (parseFloat(cs.borderTopLeftRadius) >= Math.min(q.width, q.height) / 2 - 1) return false;
+      const bg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+      return bg || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle === 'solid');
+    };
+    const frames = [...document.querySelectorAll('.content *')].filter(frame);
+    const inner = frames.filter(e => !e.querySelector('img') && frames.some(a => {  // イラストを入れた枠は図の一部として除く
+      if (a === e || !a.contains(e)) return false;
+      const r = e.getBoundingClientRect(), ra = a.getBoundingClientRect();
+      return !(r.width >= ra.width - 2 && Math.abs(r.top - ra.top) < 2);  // 見出し帯は除く
+    }));
+    if (inner.length) out.push(`枠の中に枠がある（${inner.length}個）：「${inner.slice(0, 3).map(e => e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 10)).join('」「')}」 → 内側の枠を外し、余白・太字の見出し・番号・点線で区切る`);
+  }
   // 縦線のアクセント（左だけの枠線）
   const bars = new Set();
   document.querySelectorAll('.content *').forEach(el => {
@@ -207,7 +214,7 @@ CHECK_JS = """
     const units = {};
     for (const m of c2.innerText.matchAll(/\\d[\\d,.]*\\s*(?:万|億)?\\s*(名|人|%|％|件|社|円|倍|時間|pt)/g)) units[m[1]] = (units[m[1]] || 0) + 1;
     const [unit, n] = Object.entries(units).sort((a, b) => b[1] - a[1])[0] || ['', 0];
-    const charts = [...c2.querySelectorAll('svg, .person')].filter(e => { const q = e.getBoundingClientRect(); return e.classList.contains('person') || (q.width >= 80 && q.height >= 60); });
+    const charts = [...c2.querySelectorAll('svg, .person, .chart')].filter(e => { const q = e.getBoundingClientRect(); return e.classList.contains('person') || (q.width >= 80 && q.height >= 60); });
     if (n >= 4 && !charts.length)
       out.push(`「${unit}」の数字が${n}個あるのにグラフ・図解がない → SKILL.md の「数字の見せ方」から図を選び、references/charts_*.html の <svg> を使う（人数なら人型 .person）`);
   }
